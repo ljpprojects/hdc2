@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en-au">
+
+<head>
+    <title>Hot Dog Clicker 2: Electric Boogaloo</title>
+    <meta name="description" content="Hot Dog Clicker 2: Electric Boogaloo is a very clickity clackity clockity game" />
+    <meta name="og:title" property="og:title" content="Hot Dog Clicker 2: Electric Boogaloo" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta charset="utf-8" />
+    <link rel="canonical" href="https://hdc2.ljpprojects.org/" />
+    <link rel="stylesheet" href="/dist/index-min.css" />
+</head>
+
+<body>
+    <main>
+        <nav>
+            <button title="Stats" id="stats" data-click-sound data-hover-sound aria-label="Stats">
+                <img src="/assets/stats.svg" width="50" draggable="false" alt="Stats" aria-hidden />
+            </button>
+            <button title="Game" id="game" data-click-sound data-hover-sound aria-label="Game">
+                <img src="/assets/game.svg" width="50" draggable="false" alt="Game" aria-hidden />
+            </button>
+            <button title="Menu" id="menu" data-click-sound data-hover-sound aria-label="Menu">
+                <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+            </button>
+        </nav>
+
+        <section id="view" data-showing="game-timelines">
+            <section id="quick-stats">
+                <p>Hot dogs: <span id="hds">0</span></p>
+            </section>
+            <!-- Pannable/zoomable area where we draw the user's timelines -->
+            <section id="timelines-area">
+                <section id="ts-scroll-container" class="pan" data-slinteract="#timelines-area">
+                </section>
+            </section>
+        </section>
+    </main>
+
+    <template id="ts-template">
+        <div class="timestep"></div>
+    </template>
+
+    <template id="ts-line-con-template">
+        <div class="ts-line-con"></div>
+    </template>
+
+    <template id="help-view">
+        <h1 style="text-align: center">Welcome to Hot Dog Clicker 2: Electric Boogaloo!</h1>
+
+        <p>
+            This is the proof of concept for the sequel to the original Hot
+            Dog Clicker game. You can change the view you are in on the
+            left sidebar. Currently there is very little functionality.
+            <br />
+            You cannot switch back to this view, why would you want to? Once
+            I finish the main menu there might be a help button to view this
+            again, but for now there isn't.
+        </p>
+
+        <div style="display: flex; gap: 1vw; align-items: center;">
+            <img src="/assets/stats.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+            Stats view
+        </div>
+
+        <br />
+
+        <div style="display: flex; gap: 1vw; align-items: center">
+            <img src="/assets/game.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+            Game view
+        </div>
+
+        <br />
+
+        <div style="display: flex; gap: 1vw; align-items: center">
+            <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+            Main Menu (this does not work)
+        </div>
+
+        <br />
+
+        <p>
+            Every button has a title which says what it does, hover over it
+            to see it.
+        </p>
+
+        <noscript>
+            <p>
+                Also, you need JS enabled to play this game, it heavily
+                relies on it!
+            </p>
+        </noscript>
+    </template>
+
+    <template id="multiverse-template">
+        <div class="multiverse" style="width: 80vmin"></div>
+    </template>
+
+    <li id="new-mv" class="menuitem">
+        <button title="New Multiverse" data-click-sound data-hover-sound aria-label="Menu">
+            <img src="/assets/new-mv.svg" width="50" draggable="false" alt="New Multiverse" aria-hidden />
+        </button>
+    </li>
+    <li id="delete-mv" class="menuitem">
+        <button title="Delete Multiverse" data-click-sound data-hover-sound aria-label="Menu">
+            <img src="/assets/delete-mv.svg" width="50" draggable="false" alt="Delete Multiverse" aria-hidden />
+        </button>
+    </li>
+    <li id="mv-editnickname" class="menuitem">
+        <button title="Edit Nickname" data-click-sound data-hover-sound aria-label="Menu">
+            <img src="/assets/change-nickname.svg" width="50" draggable="false" alt="Edit Nickname" aria-hidden />
+        </button>
+    </li>
+
+    <template id="multiverses-view-template">
+        <section id="quick-stats">
+            <p>Hot dogs: <span id="hds">0</span></p>
+        </section>
+        <!-- Pannable/zoomable area where we draw the user's multiverses -->
+        <section id="multiverses-area">
+            <section id="mv-scroll-container" class="pan" data-slinteract="#multiverses-area">
+            </section>
+        </section>
+    </template>
+
+    <template id="stats-view-template">
+        <h1>Stats</h1>
+        <p>Hot dogs: <span id="hds">0</span></p>
+        <p>Net worth: <span id="hdnw">0</span></p>
+        <hr />
+        <p>Total mutliverses: <span id="mv-no">0</span></p>
+        <p>Total timelines: <span id="tl-no">0</span></p>
+        <p>Total timesteps: <span id="ts-no">0</span></p>
+        <hr />
+        <h2>Leaderboard</h2>
+        <ol id="ldbd">
+            <li id="ldbd-pl-1">-</li>
+            <li id="ldbd-pl-2">-</li>
+            <li id="ldbd-pl-3">-</li>
+            <li id="ldbd-pl-4">-</li>
+            <li id="ldbd-pl-5">-</li>
+            <li id="ldbd-pl-6">-</li>
+            <li id="ldbd-pl-7">-</li>
+            <li id="ldbd-pl-8">-</li>
+            <li id="ldbd-pl-9">-</li>
+            <li id="ldbd-pl-10">-</li>
+            <li id="ldbd-pl-11">-</li>
+            <li id="ldbd-pl-12">-</li>
+            <li id="ldbd-pl-13">-</li>
+            <li id="ldbd-pl-14">-</li>
+            <li id="ldbd-pl-15">-</li>
+        </ol>
+    </template>
+
+    <dialog id="notification-prominent" data-alert-sound>
+        <form method="dialog">
+            <b id="notification-prominent-title">Oh no!</b>
+            <p id="notification-prominent-body">
+                You are not meant to be seeing this message, that's a bug.
+            </p>
+            <input type="submit" value="OK" data-button data-click-sound data-hover-sound />
+        </form>
+    </dialog>
+
+    <dialog id="notification-popup" class="menu" data-alert-sound>
+        <form method="dialog">
+            <b id="notification-popup-title">Oh no!</b>
+            <p id="notification-popup-body">
+                You are not meant to be seeing this message, that's a bug.
+            </p>
+            <input type="submit" value="OK" data-button data-click-sound data-hover-sound />
+        </form>
+    </dialog>
+
+    <dialog id="notification-banner" data-alert-sound>
+        <form method="dialog">
+            <p id="notification-banner-body">
+                Don't look now! I'm not ready yet!
+            </p>
+            <input type="submit" value="OK" data-button data-click-sound data-hover-sound />
+        </form>
+    </dialog>
+
+    <dialog id="change-nickname" class="menu" data-alert-sound>
+        <!-- Do NOT submit on enter -->
+        <form method="dialog" onkeydown="return event.key !== 'Enter';">
+            <p>
+                Enter a non-empty nickname that is less than 15 characters
+                long.
+            </p>
+            <input type="text" maxlength="15" data-unbuyable />
+            <input type="submit" value="Change" data-button data-click-sound data-hover-sound />
+        </form>
+    </dialog>
+
+    <dialog id="settings-menu" class="menu" data-alert-sound>
+        <!-- Do NOT submit on enter -->
+        <form method="dialog" onkeydown="return event.key != 'Enter';">
+            <section>
+                <h2>Basic configuration</h2>
+
+                <div>
+                    <p>Enable Sounds</p>
+                    <input id="sounds-enabled" type="checkbox" checked data-button data-click-sound />
+                </div>
+                <div>
+                    <p>Enable Gambling</p>
+                    <input id="gambling-enabled" type="checkbox" data-button data-click-sound />
+                </div>
+                <div>
+                    <p>Number Format</p>
+                    <select id="number-format" checked data-button data-click-sound>
+                        <option value="standard">
+                            Normal (e.g. 1,234,567)
+                        </option>
+                        <option value="compact">
+                            Compact (e.g. 1.23M)
+                        </option>
+                        <option value="scientific">
+                            Scientific (e.g. 1.23e6)
+                        </option>
+                    </select>
+                </div>
+            </section>
+            <section>
+                <h2>Advanced configuration</h2>
+                <div>
+                    <p>
+                        Decimal Precision (<span id="decimal-precision-display">2</span>
+                        points)
+                    </p>
+                    <input id="decimal-precision" type="range" min="0" max="10" value="2" data-click-sound />
+                </div>
+                <div>
+                    <p>
+                        (IGNORED) Maximum Leaderboard Places (<span id="ldbd-places-display">15</span>
+                        places)
+                    </p>
+                    <input id="ldbd-places" type="range" min="3" max="40" value="15" data-click-sound />
+                </div>
+            </section>
+            <button id="settings-cancel" style="background-color: var(--dn-col)" data-button data-click-sound
+                data-hover-sound>
+                Cancel
+            </button>
+            <input type="submit" value="Apply" tabindex="0" data-button data-click-sound data-hover-sound />
+        </form>
+    </dialog>
+
+    <dialog id="restore-save-dialog" class="menu" data-alert-sound>
+        <!-- Do NOT submit on enter -->
+        <form method="dialog" onkeydown="return event.key != 'Enter';">
+            <p>
+                Enter your old identifier code. This will copy the data from
+                that save to your save.
+            </p>
+            <input type="text" maxlength="44" minlength="44" placeholder="identifier code" />
+            <input type="submit" value="Change" data-button data-click-sound data-hover-sound />
+        </form>
+    </dialog>
+
+    <dialog id="main-menu" class="fullmenu" data-alert-sound>
+        <form method="dialog">
+            <b id="main-menu-title">Main Menu</b>
+            <button title="Restore Save" id="restore-save" data-click-sound data-hover-sound
+                aria-label="Open 'restore save' menu">
+                <img src="/assets/save.svg" width="100" draggable="false" style="filter: saturate(0)" />
+            </button>
+            <button title="Change Nickname" id="change-nickname-button" data-click-sound data-hover-sound
+                aria-label="Open 'change nickname' menu">
+                <img src="/assets/change-nickname.svg" width="100" draggable="false" />
+            </button>
+            <button title="Get Identifier" id="get-identifier-button" data-click-sound data-hover-sound
+                aria-label="Open 'get identifier' menu">
+                <img src="/assets/get-ident.svg" width="100" draggable="false" />
+            </button>
+            <button title="Change Settings" id="change-settings-button" data-click-sound data-hover-sound
+                aria-label="Change settings and preferences">
+                <img src="/assets/settings.svg" width="100" draggable="false" />
+            </button>
+            <button title="Complete Transition" id="complete-transition-button" class="hide" data-click-sound
+                data-hover-sound aria-label="Finish the save transition">
+                Finish Save Transition
+            </button>
+            <input type="submit" value="Close" id="close-main-menu" data-click-sound data-hover-sound data-button />
+        </form>
+    </dialog>
+
+    <script defer src="/dist/bundle.js"></script>
+</body>
+
+</html>

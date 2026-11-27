@@ -1,0 +1,17 @@
+.DS_Store
+node_modules
+._*
+.idea
+dist
+.wrangler
+package-lock.json
+site/index.html
+bun.lock
+.build
+*lock*
+better.py
+.dev
+
+.env*
+.dev.env*
+.dev.vars*
