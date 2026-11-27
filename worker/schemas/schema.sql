@@ -1,28 +1,35 @@
-drop table if exists savedat;
+drop table if exists multiverses;
+create table multiverses(
+    id integer primary key,
+    user integer not null references users(id) on delete cascade,
+    name text not null check (length(name) <= 15)
+) strict;
 
-create table savedat(
-    identifier text not null primary key, -- A randomly generated string used to identify users
-    encoded_save text not null,           -- The most recent encoded save.
-    nickname text not null,               -- A user picked string which will be dispayed on the leaderboard.
-    net_worth decimal not null,           -- The total worth of the user's assets (hdnw)
-);
+drop table if exists timelines;
+create table timelines(
+    id integer primary key,
+    multiverse integer not null references multiverses(id) on delete cascade,
 
--- There is a user with identifier "taxes|user" which has the amount lost to taxes stored as its hdnw
--- It is now defunct, though, so we should not create that user on new databases
--- In the future, the user will be removed and the funds redistributed amongst those on the leaderboard.
--- Those higher ranking on the leaderboard will receive less funds than those lower ranking.
+    creation integer not null,
+    name text not null check (length(name) <= 15),
 
--- Create a table for storing public keys of users who have opted into save signing
---
--- We only need to store the public key, since if the server can sign save data as any user
--- we have defeated the point of signing it in the first place.
---
--- NOTE: Enabling save signing does not make save recovery harder, but recovered saves cannot
---       be signed with the same key.
---
--- NOTE: Don't create the table yet, but keep its definition here for when it is ready
---
--- create table savesigndat(
---     identifier text not null primary key, -- Same as savedat.identifier
---     pubkey text not null unique,          -- The public key created which can be used to verify the signatures of signed saves.
--- );
+    -- Must change the root step before you can delete it
+    root integer not null references timesteps(id) on delete restrict
+) strict;
+
+drop table if exists timesteps;
+create table timesteps(
+    id integer primary key,
+    next integer references timesteps(id) on delete restrict,
+    forkedFrom integer references timesteps(id) on delete restrict,
+    instance_save text not null,
+    instance_nw decimal not null,
+    created integer not null
+) strict;
+
+drop table if exists users;
+create table users(
+    id text primary key check(length(id) = 12),
+    nickname text not null check (length(nickname) <= 15),
+    net_worth decimal not null
+) strict;

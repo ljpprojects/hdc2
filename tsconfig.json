@@ -103,6 +103,7 @@
     "site/ts/**/*.ts"
   ],
   "exclude": [
-    "**/._*"
+    "**/._*",
+    "site/ts/wtf.ts"
   ]
 }

@@ -1,162 +1,156 @@
-<!--
-        _  _   _             _  _         _             _                 _
-  __ _ | || | | |__    __ _ (_)| |   ___ | |__    __ _ | |_  __ _  _ __  | |_
- / _` || || | | '_ \  / _` || || |  / __|| '_ \  / _` || __|/ _` || '_ \ | __|
-| (_| || || | | | | || (_| || || | | (__ | | | || (_| || |_| (_| || |_) || |_
- \__,_||_||_| |_| |_| \__,_||_||_|  \___||_| |_| \__,_| \__|\__, || .__/  \__|
-                                                            |___/ |_|
-        _  _   _             _  _         _             _                 _
-  __ _ | || | | |__    __ _ (_)| |   ___ | |__    __ _ | |_  __ _  _ __  | |_
- / _` || || | | '_ \  / _` || || |  / __|| '_ \  / _` || __|/ _` || '_ \ | __|
-| (_| || || | | | | || (_| || || | | (__ | | | || (_| || |_| (_| || |_) || |_
- \__,_||_||_| |_| |_| \__,_||_||_|  \___||_| |_| \__,_| \__|\__, || .__/  \__|
-                                                            |___/ |_|
-        _  _   _             _  _         _             _                 _
-  __ _ | || | | |__    __ _ (_)| |   ___ | |__    __ _ | |_  __ _  _ __  | |_
- / _` || || | | '_ \  / _` || || |  / __|| '_ \  / _` || __|/ _` || '_ \ | __|
-| (_| || || | | | | || (_| || || | | (__ | | | || (_| || |_| (_| || |_) || |_
- \__,_||_||_| |_| |_| \__,_||_||_|  \___||_| |_| \__,_| \__|\__, || .__/  \__|
-                                                            |___/ |_|
-
-AI could never create this slop...
--->
-
 <!doctype html>
 <html lang="en-au">
 
 <head>
-    <title>Hot Dog Clicker</title>
-    <meta name="description" content="Hot Dog Clicker is a fun way to pass the time (or gamble lol)" />
-    <meta name="og:title" property="og:title" content="Hot Dog Clicker" />
+    <title>Hot Dog Clicker 2: Electric Boogaloo</title>
+    <meta name="description" content="Hot Dog Clicker 2: Electric Boogaloo is a very clickity clackity clockity game" />
+    <meta name="og:title" property="og:title" content="Hot Dog Clicker 2: Electric Boogaloo" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta charset="utf-8" />
-    <link rel="canonical" href="https://dev.hdc.ljpprojects.org/" />
+    <link rel="canonical" href="https://hdc2.ljpprojects.org/" />
     <link rel="stylesheet" href="/dist/index-min.css" />
 </head>
 
 <body>
-    <nav>
-        <button title="Main Menu" id="open-main-menu" data-click-sound data-hover-sound aria-label="Open Main Menu">
-            <img src="/assets/main-menu.svg" width="100" draggable="false" alt="Main Menu" aria-hidden />
-        </button>
-        <button title="Save" id="save" data-click-sound data-hover-sound aria-label="Save">
-            <img src="/assets/save.svg" width="100" draggable="false" alt="Save" aria-hidden />
-        </button>
-        <button title="Wipe" id="wipe" data-click-sound data-hover-sound aria-label="Wipe Save">
-            <img src="/assets/wipe.svg" width="100" draggable="false" alt="Wipe" aria-hidden />
-        </button>
-    </nav>
-
     <main>
-        <section class="splvert">
-            <section class="card" id="stat">
-                <div>
-                    <h2><span id="hds">0</span> hot dogs (hds)</h2>
-                    <h2>
-                        <span id="hdps">0</span> hot dogs per second (hdps)
-                    </h2>
-                    <h2>Net Worth (hdnw): <span id="hdnw">0</span></h2>
-                    <h2>
-                        Wealthiness: <span id="wealthiness">broke</span>
-                    </h2>
-                </div>
+        <nav>
+            <button title="Stats" id="stats" data-click-sound data-hover-sound aria-label="Stats">
+                <img src="/assets/stats.svg" width="50" draggable="false" alt="Stats" aria-hidden />
+            </button>
+            <button title="Game" id="game" data-click-sound data-hover-sound aria-label="Game">
+                <img src="/assets/game.svg" width="50" draggable="false" alt="Game" aria-hidden />
+            </button>
+            <button title="Menu" id="menu" data-click-sound data-hover-sound aria-label="Menu">
+                <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+            </button>
+        </nav>
 
-                <button id="hotdog-button" data-button data-click-sound data-hover-sound role="button">
-                    <img src="/assets/hotdog.svg" alt="Hotdog" draggable="false" />
-                </button>
+        <section id="view" data-showing="game-timelines">
+            <section id="quick-stats">
+                <p>Hot dogs: <span id="hds">0</span></p>
             </section>
-            <section id="leaderboard" class="card">
-                <ul></ul>
+            <!-- Pannable/zoomable area where we draw the user's timelines -->
+            <section id="timelines-area">
+                <section id="ts-scroll-container" class="pan" data-slinteract="#timelines-area">
+                </section>
             </section>
-        </section>
-        <section class="card" id="right-split">
-            <h1>Hot Dog Clicker</h1>
-
-            <ul id="buyables-list">
-                <li title="Butcher — 0.1/s" id="butcher" data-unbuyable data-button data-click-sound data-hover-sound
-                    aria-label="Buy a 'Butcher' generator" role="button" tabindex="0">
-                    <img src="/assets/butcher-u.svg" draggable="false" aria-hidden="true" />
-                    <div>
-                        <b>Butcher</b>
-                        <span id="butchers-owned">0</span>
-                    </div>
-                    <span id="butcher-price">15</span>
-                </li>
-                <li title="Stand — 5/s" id="stand" data-unbuyable data-button data-click-sound data-hover-sound
-                    aria-label="Buy a 'Stand' generator" role="button" tabindex="0">
-                    <img src="/assets/stand-u.svg" draggable="false" aria-hidden="true" />
-                    <div>
-                        <b>Stand</b>
-                        <span id="stands-owned">0</span>
-                    </div>
-                    <span id="stand-price">250</span>
-                </li>
-                <li title="Cart — 10/s" id="cart" data-unbuyable data-button data-click-sound data-hover-sound
-                    aria-label="Buy a 'Cart' generator" role="button" tabindex="0">
-                    <img src="/assets/cart-u.svg" draggable="false" aria-hidden="true" />
-                    <div>
-                        <b>Cart</b>
-                        <span id="carts-owned">0</span>
-                    </div>
-                    <span id="cart-price">1,000</span>
-                </li>
-                <li title="Food truck — 25/s" id="truck" data-unbuyable data-button data-click-sound data-hover-sound
-                    aria-label="Buy a 'Food truck' generator" role="button" tabindex="0">
-                    <img src="/assets/truck-u.svg" draggable="false" aria-hidden="true" />
-                    <div>
-                        <b>Food truck</b>
-                        <span id="trucks-owned">0</span>
-                    </div>
-                    <span id="truck-price">3,750</span>
-                </li>
-                <li title="Plantation — 50/s" id="plantation" data-unbuyable data-button data-click-sound
-                    data-hover-sound aria-label="Buy a 'Plantation' generator" role="button" tabindex="0">
-                    <img src="/assets/plantation-u.svg" draggable="false" aria-hidden="true" />
-                    <div>
-                        <b>Plantation</b>
-                        <span id="plantations-owned">0</span>
-                    </div>
-                    <span id="plantation-price">12,000</span>
-                </li>
-                <li title="Factory — 250/s" id="factory" data-unbuyable data-button data-click-sound data-hover-sound
-                    aria-label="Buy a 'Factory' generator" role="button" tabindex="0">
-                    <img src="/assets/factory-u.svg" draggable="false" aria-hidden="true" />
-                    <div>
-                        <b>Factory</b>
-                        <span id="factories-owned">0</span>
-                    </div>
-                    <span id="factory-price">100,000</span>
-                </li>
-                <li title="Abattoir — 750/s" id="abattoir" data-unbuyable data-button data-click-sound data-hover-sound
-                    aria-label="Buy a 'Abattoir' generator" role="button" tabindex="0">
-                    <img src="/assets/abattoir-u.svg" draggable="false" aria-hidden="true" />
-                    <div>
-                        <b>Abattoir</b>
-                        <span id="abattoirs-owned">0</span>
-                    </div>
-                    <span id="abattoir-price">750,000</span>
-                </li>
-                <li title="Restaurant — 1,250/s" id="restaurant" data-unbuyable data-button data-click-sound
-                    data-hover-sound aria-label="Buy a 'Restauarant' generator" role="button" tabindex="0">
-                    <img src="/assets/restaurant-u.svg" draggable="false" aria-hidden="true" />
-                    <div>
-                        <b>Restaurant</b>
-                        <span id="restaurants-owned">0</span>
-                    </div>
-                    <span id="restaurant-price">2,750,000</span>
-                </li>
-                <li title="Franchise — 5,000/s" id="franchise" data-unbuyable data-button data-click-sound
-                    data-hover-sound aria-label="Buy a 'Franchise' generator" role="button" tabindex="0">
-                    <img src="/assets/franchise-u.svg" draggable="false" aria-hidden="true" />
-                    <div>
-                        <b>Franchise</b>
-                        <span id="franchises-owned">0</span>
-                    </div>
-                    <span id="franchise-price">27,000,000</span>
-                </li>
-            </ul>
         </section>
     </main>
+
+    <template id="ts-template">
+        <div class="timestep"></div>
+    </template>
+
+    <template id="ts-line-con-template">
+        <div class="ts-line-con"></div>
+    </template>
+
+    <template id="help-view">
+        <h1 style="text-align: center">Welcome to Hot Dog Clicker 2: Electric Boogaloo!</h1>
+
+        <p>
+            This is the proof of concept for the sequel to the original Hot
+            Dog Clicker game. You can change the view you are in on the
+            left sidebar. Currently there is very little functionality.
+            <br />
+            You cannot switch back to this view, why would you want to? Once
+            I finish the main menu there might be a help button to view this
+            again, but for now there isn't.
+        </p>
+
+        <div style="display: flex; gap: 1vw; align-items: center;">
+            <img src="/assets/stats.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+            Stats view
+        </div>
+
+        <br />
+
+        <div style="display: flex; gap: 1vw; align-items: center">
+            <img src="/assets/game.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+            Game view
+        </div>
+
+        <br />
+
+        <div style="display: flex; gap: 1vw; align-items: center">
+            <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+            Main Menu (this does not work)
+        </div>
+
+        <br />
+
+        <p>
+            Every button has a title which says what it does, hover over it
+            to see it.
+        </p>
+
+        <noscript>
+            <p>
+                Also, you need JS enabled to play this game, it heavily
+                relies on it!
+            </p>
+        </noscript>
+    </template>
+
+    <template id="multiverse-template">
+        <div class="multiverse" style="width: 80vmin"></div>
+    </template>
+
+    <li id="new-mv" class="menuitem">
+        <button title="New Multiverse" data-click-sound data-hover-sound aria-label="Menu">
+            <img src="/assets/new-mv.svg" width="50" draggable="false" alt="New Multiverse" aria-hidden />
+        </button>
+    </li>
+    <li id="delete-mv" class="menuitem">
+        <button title="Delete Multiverse" data-click-sound data-hover-sound aria-label="Menu">
+            <img src="/assets/delete-mv.svg" width="50" draggable="false" alt="Delete Multiverse" aria-hidden />
+        </button>
+    </li>
+    <li id="mv-editnickname" class="menuitem">
+        <button title="Edit Nickname" data-click-sound data-hover-sound aria-label="Menu">
+            <img src="/assets/change-nickname.svg" width="50" draggable="false" alt="Edit Nickname" aria-hidden />
+        </button>
+    </li>
+
+    <template id="multiverses-view-template">
+        <section id="quick-stats">
+            <p>Hot dogs: <span id="hds">0</span></p>
+        </section>
+        <!-- Pannable/zoomable area where we draw the user's multiverses -->
+        <section id="multiverses-area">
+            <section id="mv-scroll-container" class="pan" data-slinteract="#multiverses-area">
+            </section>
+        </section>
+    </template>
+
+    <template id="stats-view-template">
+        <h1>Stats</h1>
+        <p>Hot dogs: <span id="hds">0</span></p>
+        <p>Net worth: <span id="hdnw">0</span></p>
+        <hr />
+        <p>Total mutliverses: <span id="mv-no">0</span></p>
+        <p>Total timelines: <span id="tl-no">0</span></p>
+        <p>Total timesteps: <span id="ts-no">0</span></p>
+        <hr />
+        <h2>Leaderboard</h2>
+        <ol id="ldbd">
+            <li id="ldbd-pl-1">-</li>
+            <li id="ldbd-pl-2">-</li>
+            <li id="ldbd-pl-3">-</li>
+            <li id="ldbd-pl-4">-</li>
+            <li id="ldbd-pl-5">-</li>
+            <li id="ldbd-pl-6">-</li>
+            <li id="ldbd-pl-7">-</li>
+            <li id="ldbd-pl-8">-</li>
+            <li id="ldbd-pl-9">-</li>
+            <li id="ldbd-pl-10">-</li>
+            <li id="ldbd-pl-11">-</li>
+            <li id="ldbd-pl-12">-</li>
+            <li id="ldbd-pl-13">-</li>
+            <li id="ldbd-pl-14">-</li>
+            <li id="ldbd-pl-15">-</li>
+        </ol>
+    </template>
 
     <dialog id="notification-prominent" data-alert-sound>
         <form method="dialog">
@@ -253,242 +247,6 @@ AI could never create this slop...
         </form>
     </dialog>
 
-    <dialog id="pokies-dialog" class="menu" data-alert-sound>
-        <!-- Do NOT submit on enter -->
-        <form method="dialog" onkeydown="return event.key !== 'Enter';">
-            <b>POKIESSSSS!!</b>
-            <div id="slots">
-                <div class="squ-box">
-                    <span id="slot-1">0</span>
-                </div>
-                <div class="squ-box">
-                    <span id="slot-2">0</span>
-                </div>
-                <div class="squ-box">
-                    <span id="slot-3">0</span>
-                </div>
-            </div>
-            <p>
-                Wager (percent of hdnw):
-                <span id="pokies-wager-display">0</span>
-            </p>
-            <input type="range" min="0.1" max="100" class="wager-slider" id="pokies-wager-slider" step="0.1" />
-            <button id="spin-slots" onclick="return false;" data-button data-click-sound data-hover-sound>
-                SPIN!!!!!
-            </button>
-            <input type="submit" value="nvm" data-button data-click-sound data-hover-sound />
-        </form>
-    </dialog>
-
-    <dialog id="bj-wager-menu" class="menu" data-alert-sound>
-        <form method="dialog">
-            <b>BLAAACKJAAACK!!!!!</b>
-            <p>
-                Wager (percent of hdnw):
-                <span id="bj-wager-display">0</span>
-            </p>
-            <input type="range" min="0.1" max="100" class="wager-slider" id="bj-wager-slider" step="0.1" />
-            <button id="bj-deal" onclick="return false;" data-button data-click-sound data-hover-sound>
-                DEAL!!!!!!!!
-            </button>
-            <input type="submit" value="nvm" data-button data-click-sound data-hover-sound />
-        </form>
-    </dialog>
-
-    <dialog id="blackjack-menu" class="menu" data-alert-sound>
-        <form method="dialog">
-            <div>
-                <p>Dealer's hand (<span id="bj-house-sum">11</span>)</p>
-            </div>
-            <div id="bj-dealer-hand">
-                <img src="/assets/cards/AS.svg" title="A card. It wasn't designed by ljpprojects." />
-                <img src="/assets/cards/BK.svg" />
-            </div>
-
-            <section>
-                <!-- BJ.... haha.... --->
-                <button id="bj-hit-button" onclick="return false;" data-button data-click-sound data-hover-sound>
-                    HIT
-                </button>
-                <button id="bj-double-button" onclick="return false;" data-button data-click-sound data-hover-sound>
-                    DOUBLE
-                </button>
-                <button id="bj-stand-button" onclick="return false;" data-button data-click-sound data-hover-sound>
-                    STAND
-                </button>
-            </section>
-
-            <div>
-                <p>Your hand (<span id="bj-player-sum">21</span>)</p>
-                <button id="bj-split-button" onclick="return false;" data-button data-click-sound data-hover-sound
-                    class="hide">
-                    SPLIT
-                </button>
-            </div>
-            <div id="bj-player-hand">
-                <img src="/assets/cards/AH.svg" />
-                <img src="/assets/cards/JC.svg" />
-            </div>
-
-            <div>
-                <p>
-                    Split Hand Sums (in play order, leftmost hand is next,
-                    greyed out means already played)
-                </p>
-            </div>
-            <div id="bj-split-hand-sums">
-                <p>No split hands</p>
-            </div>
-
-            <button id="bj-deal-again" style="position: absolute;" class="hide" onclick="return false;" data-button
-                data-click-sound data-hover-sound>
-                DEAL AGAIN
-            </button>
-        </form>
-    </dialog>
-
-    <dialog id="keno-menu" class="menu" data-alert-sound>
-        <form method="dialog">
-            <b>LOTTERY BINGOOOOO!!!!!</b>
-            <small>A game based on the game with the name
-                <a href="https://search.ipaustralia.gov.au/trademarks/search/view/1182650" target="_blank">Trademark
-                    1182650</a>
-                or the one commonly referred to as "keno" in [[COUNTRY WITH
-                GOOD TRADEMARK LAWS]], or traditionally 白鸽票 in China. SAY
-                IT WITH ME! "Ke-not affiliated!!!!!!!!"
-            </small>
-            <p>
-                A number with a red circle around it indicates that you have
-                selected the number but it hasn't been drawn.
-                <br /><br />
-                A green number with a green circle around it indicates that
-                you have selected the number and it has been drawn.
-                <br /><br />
-                A white number indicates that you have not selected the
-                number but it has been drawn.
-                <br /><br />
-                A transparent number indicates that it has neither been
-                selected nor drawn.
-            </p>
-            <details>
-                <summary>
-                    <b>Lottery Bingo Paytable</b>
-                </summary>
-
-                <br />
-
-                <small>All 0 multipliers have been omitted. You will not get
-                    paid back your wager on them.
-                    <br />
-                    A plus is shown before the value to indicate that it
-                    will be a net profit (so your wager is paid back
-                    too.)</small>
-
-                <br />
-                <br />
-
-                <div id="keno-paytable-container">
-                    <!-- This is the Zebra table because it has the pettern of a zebra's stripes -->
-                    <table id="keno-paytable">
-                        <thead>
-                            <th scope="col">Numbers to Match</th>
-                            <th scope="col">Numbers Matched</th>
-                            <th scope="col">Net Wager Multiplier</th>
-                        </thead>
-                        <tbody>
-                            <!-- Don't worry this is dynamically filled -->
-                        </tbody>
-                    </table>
-                </div>
-            </details>
-            <div id="the-grid">
-                <p id="keno-number-1" class="keno-number">01</p>
-                <p id="keno-number-2" class="keno-number">02</p>
-                <p id="keno-number-3" class="keno-number">03</p>
-                <p id="keno-number-4" class="keno-number">04</p>
-                <p id="keno-number-5" class="keno-number">05</p>
-                <p id="keno-number-6" class="keno-number">06</p>
-                <p id="keno-number-7" class="keno-number">07</p>
-                <p id="keno-number-8" class="keno-number">08</p>
-                <p id="keno-number-9" class="keno-number">09</p>
-                <p id="keno-number-10" class="keno-number">10</p>
-                <p id="keno-number-11" class="keno-number">11</p>
-                <p id="keno-number-12" class="keno-number">12</p>
-                <p id="keno-number-13" class="keno-number">13</p>
-                <p id="keno-number-14" class="keno-number">14</p>
-                <p id="keno-number-15" class="keno-number">15</p>
-                <p id="keno-number-16" class="keno-number">16</p>
-                <p id="keno-number-17" class="keno-number">17</p>
-                <p id="keno-number-18" class="keno-number">18</p>
-                <p id="keno-number-19" class="keno-number">19</p>
-                <p id="keno-number-20" class="keno-number">20</p>
-                <p id="keno-number-21" class="keno-number">21</p>
-                <p id="keno-number-22" class="keno-number">22</p>
-                <p id="keno-number-23" class="keno-number">23</p>
-                <p id="keno-number-24" class="keno-number">24</p>
-                <p id="keno-number-25" class="keno-number">25</p>
-                <p id="keno-number-26" class="keno-number">26</p>
-                <p id="keno-number-27" class="keno-number">27</p>
-                <p id="keno-number-28" class="keno-number">28</p>
-                <p id="keno-number-29" class="keno-number">29</p>
-                <p id="keno-number-30" class="keno-number">30</p>
-                <p id="keno-number-31" class="keno-number">31</p>
-                <p id="keno-number-32" class="keno-number">32</p>
-                <p id="keno-number-33" class="keno-number">33</p>
-                <p id="keno-number-34" class="keno-number">34</p>
-                <p id="keno-number-35" class="keno-number">35</p>
-                <p id="keno-number-36" class="keno-number">36</p>
-                <p id="keno-number-37" class="keno-number">37</p>
-                <p id="keno-number-38" class="keno-number">38</p>
-                <p id="keno-number-39" class="keno-number">39</p>
-                <p id="keno-number-40" class="keno-number">40</p>
-                <p id="keno-number-41" class="keno-number">41</p>
-                <p id="keno-number-42" class="keno-number">42</p>
-                <p id="keno-number-43" class="keno-number">43</p>
-                <p id="keno-number-44" class="keno-number">44</p>
-                <p id="keno-number-45" class="keno-number">45</p>
-                <p id="keno-number-46" class="keno-number">46</p>
-                <p id="keno-number-47" class="keno-number">47</p>
-                <p id="keno-number-48" class="keno-number">48</p>
-                <p id="keno-number-49" class="keno-number">49</p>
-                <p id="keno-number-50" class="keno-number">50</p>
-                <p id="keno-number-51" class="keno-number">51</p>
-                <p id="keno-number-52" class="keno-number">52</p>
-                <p id="keno-number-53" class="keno-number">53</p>
-                <p id="keno-number-54" class="keno-number">54</p>
-                <p id="keno-number-55" class="keno-number">55</p>
-                <p id="keno-number-56" class="keno-number">56</p>
-                <p id="keno-number-57" class="keno-number">57</p>
-                <p id="keno-number-58" class="keno-number">58</p>
-                <p id="keno-number-59" class="keno-number">59</p>
-                <p id="keno-number-60" class="keno-number">60</p>
-                <p id="keno-number-61" class="keno-number">61</p>
-                <p id="keno-number-62" class="keno-number">62</p>
-                <p id="keno-number-63" class="keno-number">63</p>
-                <p id="keno-number-64" class="keno-number">64</p>
-                <p id="keno-number-65" class="keno-number">65</p>
-                <p id="keno-number-66" class="keno-number">66</p>
-                <p id="keno-number-67" class="keno-number">67</p>
-                <p id="keno-number-68" class="keno-number">68</p>
-                <p id="keno-number-69" class="keno-number">69</p>
-                <!-- Paranoia? I hardly know her! -->
-                <p id="keno-number-70" class="keno-number">70</p>
-            </div>
-            <div id="keno-wagering">
-                <p>
-                    Wager (percent of hdnw):
-                    <span id="keno-wager-display">0</span>
-                </p>
-                <input type="range" min="0.1" max="25.001" class="wager-slider" id="keno-wager-slider" step="0.1" />
-            </div>
-            <button id="keno-start" onclick="return false;" data-button data-click-sound data-hover-sound data-unbuyable
-                disabled>
-                START
-            </button>
-            <input type="submit" value="nvm" data-button data-click-sound data-hover-sound />
-        </form>
-    </dialog>
-
     <dialog id="restore-save-dialog" class="menu" data-alert-sound>
         <!-- Do NOT submit on enter -->
         <form method="dialog" onkeydown="return event.key != 'Enter';">
@@ -514,40 +272,17 @@ AI could never create this slop...
             </button>
             <button title="Get Identifier" id="get-identifier-button" data-click-sound data-hover-sound
                 aria-label="Open 'get identifier' menu">
-                <img src="/assets/get-identifier.svg" width="100" draggable="false" />
-            </button>
-            <button title="Pokies" id="open-gambling-button" data-click-sound data-hover-sound
-                aria-label="Open 'gambling' menu" style="position: absolute">
-                <img src="/assets/pokies-button.svg" width="100" draggable="false" />
+                <img src="/assets/get-ident.svg" width="100" draggable="false" />
             </button>
             <button title="Change Settings" id="change-settings-button" data-click-sound data-hover-sound
                 aria-label="Change settings and preferences">
                 <img src="/assets/settings.svg" width="100" draggable="false" />
-            </button>
-            <button title="Blackjack" id="play-blackjack-button" data-click-sound data-hover-sound
-                aria-label="Open the blackjack wager menu" style="position: absolute">
-                <img src="/assets/bj-button.svg" width="100" draggable="false" />
-            </button>
-            <button title="Ke- I mean Lottery Bingo! haha..." id="play-keno-button" data-click-sound data-hover-sound
-                aria-label="Open the lottery bingo menu" style="position: absolute">
-                <img src="/assets/keno.svg" width="100" draggable="false" />
             </button>
             <button title="Complete Transition" id="complete-transition-button" class="hide" data-click-sound
                 data-hover-sound aria-label="Finish the save transition">
                 Finish Save Transition
             </button>
             <input type="submit" value="Close" id="close-main-menu" data-click-sound data-hover-sound data-button />
-        </form>
-    </dialog>
-
-    <img class="hide" id="custom-cursor" src="/assets/dagger-red.svg" />
-
-    <dialog id="liquidation">
-        <form>
-            <img id="liquidation-target-1" class="liquidation-target" src="/assets/butcher-b.svg" />
-            <img id="liquidation-target-2" class="liquidation-target" src="/assets/butcher-b.svg" />
-            <img id="liquidation-target-3" class="liquidation-target" src="/assets/butcher-b.svg" />
-            <b><span id="liquidation-remaining">some</span> remaining</b>
         </form>
     </dialog>
 
