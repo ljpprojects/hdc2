@@ -20,6 +20,8 @@
 
     touch-action: none;
     scrollbar-width: none;
+    overflow: clip hidden;
+    overscroll-behavior: contain;
 }
 
 body {
@@ -153,13 +155,14 @@ main > nav {
 
 #multiverses-area,
 #timelines-area {
-    min-width: 100%;
-    min-height: calc(100% - 5vmin);
-    max-width: 100%;
-    max-height: calc(100% - 5vmin);
+    min-width: calc(100vw * 23/24 - 30vmin);
+    min-height: calc(100vh - 25vmin);
+    max-width: calc(100vw * 23/24 - 30vmin);
+    max-height: calc(100vh - 25vmin);
     background: none;
     overflow: clip hidden;
     overscroll-behavior: contain;
+    touch-action: none;
 }
 
 #mv-scroll-container,

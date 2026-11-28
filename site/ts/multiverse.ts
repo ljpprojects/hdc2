@@ -1,6 +1,6 @@
 import { ContextMenu } from "./ctxmenu";
 import { multiversesViewTemplate, multiverseTemplate, viewArea } from "./elements";
-import { scanPannables } from "./pannable";
+import { Pannable } from "./pannable";
 import { Timeline } from "./timeline";
 
 export type Multiverse = {
@@ -23,6 +23,10 @@ const multiverseCxMenu = new ContextMenu([
 
 // Might be null, make sure to set when switching to the multiverse view
 export let multiverseArea = document.getElementById("multiverses-area");
+export let multiverseScrollContainer
+  = document.getElementById("mv-scroll-container");
+
+export let multiversePan: Pannable;
 
 const scanArea = () => {
   multiverseArea = document.getElementById("multiverses-area");
@@ -54,22 +58,29 @@ export const switchToMultiverseView = () => {
   if (savedView != null) {
     console.trace("Using saved view")
     viewArea.replaceChildren(...savedView.childNodes);
+    multiverseScrollContainer = viewArea.querySelector("#mv-scroll-container")!;
+
     scanArea();
-    scanPannables();
+    multiversePan = new Pannable(multiverseArea!, {
+      interact: multiverseScrollContainer,
+    });
+
     return;
   }
 
   const view = multiversesViewTemplate.content.cloneNode(true) as ParentNode;
 
   // Populate the view with a placeholder multiverse
-  const container = view.querySelector("#mv-scroll-container")!;
+  multiverseScrollContainer = view.querySelector("#mv-scroll-container")!;
   const mv = multiverseTemplate.content.cloneNode(true) as HTMLElement;
-  container.appendChild(mv);
+  multiverseScrollContainer.appendChild(mv);
 
   viewArea.replaceChildren(view);
 
   scanArea();
-  scanPannables();
+  multiversePan = new Pannable(multiverseArea!, {
+    interact: multiverseScrollContainer,
+  });
 };
 
 export const exitMultiverseView = () => {

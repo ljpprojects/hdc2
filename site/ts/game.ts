@@ -1,5 +1,4 @@
 import { SharedMutable } from "./SharedMutable";
-import { TimeStep } from "./timestep";
 
 let lastTime = 0;
 export const shouldQuitEventLoop = new SharedMutable(false);
@@ -14,8 +13,8 @@ export const evloop = (time: number) => {
 requestAnimationFrame(evloop);
 
 import { gameViewButton, statsViewButton } from "./elements";
-import { swapToView, switchToStatsView, View } from "./view";
-import { scanPannables } from "./pannable";
+import { swapToView, View } from "./view";
+import { scanTsElements } from "./timestep";
 import "./state";
 
 statsViewButton.addEventListener("click", () => swapToView(View.Stats));
@@ -23,4 +22,7 @@ statsViewButton.addEventListener("click", () => swapToView(View.Stats));
 // TODO: save which game view we are in when switching from this
 gameViewButton.addEventListener("click", () => swapToView(View.GameMultiverses));
 
-scanPannables();
+scanTsElements();
+
+// @ts-ignore
+window.populateDummySteps(10000, 0.3);

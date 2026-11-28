@@ -1,5 +1,6 @@
 import { timestepLineConnTemplate, timestepTemplate } from "./elements";
 import { DBData } from "./instance/message";
+import { ChunkedPannable } from "./pannable";
 
 // A timestep can be represented just as a save of an instance, with some other
 // metadata
@@ -121,10 +122,17 @@ export const countStepsNonLinear = (root: TimeStep): number => {
 }
 
 // Might be null, rescan when switching to this view!!!
-export let tsScrollContainer = document.getElementById("ts-scroll-container");
+export let timelinesArea: HTMLElement | null = null;
+export let tsScrollContainer: HTMLElement | null = null;
 
-export const scanElements = () => {
-  tsScrollContainer = document.getElementById("ts-scroll-container");
+let timestepPan: ChunkedPannable;
+
+export const scanTsElements = () => {
+  timelinesArea = document.getElementById("timelines-area")!;
+  tsScrollContainer = document.getElementById("ts-scroll-container")!;
+  timestepPan = new ChunkedPannable(tsScrollContainer, {
+    interact: timelinesArea
+  });
 }
 
 export const STEP_SIZE_VMIN = 10; // Keep in sync with stylesheet!!!
@@ -139,24 +147,24 @@ document.addEventListener("resize", (_e) => {
 
 const vminToPx = (vmin: number) => vmin * vminToPxConv / 100;
 
-let currentPos = [0, 0];
+let currentPos: [number, number] = [0, 0];
 
 const drawStep = (step: TimeStep, succeeded: boolean = false) => {
   if (tsScrollContainer == null) throw "tsScrollContainer is null";
 
-  const content = timestepTemplate.content.cloneNode(true) as ParentNode;
+  const content = timestepTemplate.content.cloneNode(true) as DocumentFragment;
   const stepEl = content.querySelector<HTMLElement>(".timestep")!;
 
   stepEl.style.left = `${currentPos[0]}px`;
   stepEl.style.top = `${currentPos[1]}px`;
   stepEl.title = step.id;
 
-  tsScrollContainer.appendChild(content);
+  timestepPan.insertElement(stepEl, currentPos);
 
   currentPos[1] += vminToPx(STEP_SIZE_VMIN);
 
   const connContent =
-    timestepLineConnTemplate.content.cloneNode(true) as ParentNode;
+    timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
 
   const connEl = connContent.querySelector<HTMLElement>(".ts-line-con")!;
 
@@ -167,13 +175,13 @@ const drawStep = (step: TimeStep, succeeded: boolean = false) => {
   connEl.style.top = `${currentPos[1]}px`;
   connEl.title = step.id;
 
-  tsScrollContainer.appendChild(connContent);
+  timestepPan.insertElement(connEl, [connX, currentPos[1]]);
 
   currentPos[1] += vminToPx(CONN_HEIGHT_VMIN);
 
   if (!succeeded) {
     const conn2Content =
-      timestepLineConnTemplate.content.cloneNode(true) as ParentNode;
+      timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
 
     const conn2El = conn2Content.querySelector<HTMLElement>(".ts-line-con")!;
 
@@ -183,7 +191,7 @@ const drawStep = (step: TimeStep, succeeded: boolean = false) => {
     conn2El.style.top = `${currentPos[1]}px`;
     conn2El.title = step.id;
 
-    tsScrollContainer.appendChild(conn2Content);
+    timestepPan.insertElement(conn2El, currentPos);
   }
 };
 
@@ -203,7 +211,7 @@ const drawFork = (forked: TimeStep, succeeded: boolean = false) => {
     + vminToPx(CONN_WIDTH_VMIN) / 2;
 
   const conn1Content =
-    timestepLineConnTemplate.content.cloneNode(true) as ParentNode;
+    timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
 
   const conn1El = conn1Content.querySelector<HTMLElement>(".ts-line-con")!;
 
@@ -214,7 +222,7 @@ const drawFork = (forked: TimeStep, succeeded: boolean = false) => {
   conn1El.title = forked.id;
 
   const conn2Content =
-    timestepLineConnTemplate.content.cloneNode(true) as ParentNode;
+    timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
 
   const conn2El = conn2Content.querySelector<HTMLElement>(".ts-line-con")!;
 
@@ -226,8 +234,8 @@ const drawFork = (forked: TimeStep, succeeded: boolean = false) => {
   conn2El.title = forked.id;
 
   // Pollute that DOM baby!!!!
-  tsScrollContainer.appendChild(conn1Content);
-  tsScrollContainer.appendChild(conn2Content);
+  timestepPan.insertElement(conn1El, [connX, connY]);
+  timestepPan.insertElement(conn2El, [conn2X, connY]);
 
   drawStep(forked, succeeded);
 };
