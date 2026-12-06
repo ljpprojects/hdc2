@@ -1,7 +1,7 @@
 import { Multiverse } from "./multiverse";
 import { SharedMutable } from "./SharedMutable";
 import { Timeline } from "./timeline";
-import { clearDrawnSteps, countStepsLinear, drawStepTree, reduceStepTreeLinear, TimeStep } from "./timestep";
+import { countStepsLinear, reduceStepTreeLinear, TimeStep } from "./timestep";
 import { swapToView, View } from "./view";
 
 export const PLACEHOLDER_NICKNAME = "<not given>";
@@ -64,3 +64,13 @@ window.toggleTestMode = () => {
 }
 
 if (window.location.hostname === "localhost:8787") testModeEnabled = true;
+
+export const formatter = new SharedMutable(
+  new Intl.NumberFormat(navigator.language, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    useGrouping: true,
+    notation: "standard",
+    localeMatcher: "best fit",
+  }),
+);

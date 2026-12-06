@@ -1,7 +1,7 @@
 import { statsViewTemplate, viewArea } from "./elements";
 import { exitMultiverseView, switchToMultiverseView } from "./multiverse";
 import {currentMultiverse, currentTimestep} from "./state";
-import { exitTimestepsView, switchToTimestepsView } from "./timestep";
+import { exitTimestepsView, switchToTimestepsView } from "./stepview";
 import {exitInstanceView, switchToInstanceView} from "./instance/view";
 
 export let vminToPxConv = Math.min(window.innerWidth, window.innerHeight);
@@ -106,7 +106,7 @@ export const swapToView = (v: View) => {
             break;
         case View.GameTimelines:
             if (currentMultiverse == null) throw "Must have current multiverse set";
-            console.warn(currentMultiverse.timelines[0]);
+            console.warn("ROOTEST ROOT", currentMultiverse.timelines[0].rootStep);
             switchToTimestepsView(currentMultiverse.timelines[0].rootStep);
             break;
         case View.GameInstance:

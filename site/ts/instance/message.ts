@@ -3,8 +3,9 @@
 // that we can intercept API calls so we can manage what is shown on the
 // leaderboards, how saves are handled, etc.
 
-import { decodeSaveData } from "./state";
+import { decodeSaveData, doSave, generateEncodedSave } from "./state";
 import { currentTimestep } from "../state";
+import { Serve } from "bun";
 
 // Try to keep these the same as in the HDC source
 
@@ -102,34 +103,41 @@ export const processMessage = (e: MessageEvent<ClientSentWorkerData>): ServerSen
       };
 
       return {
+        results: [{
+          encoded_save: generateEncodedSave(currentTimestep.instanceSave),
+          net_worth: currentTimestep.instanceSave.hdnw.toString(),
+          nickname: currentTimestep.name ?? "<not given>"
+        } as DBData],
         success: true,
       };
     case "report":
-      console.warn((req as ClientSentWorkerDataReportAction).encodedSaveData);
-
       if (currentTimestep == null) return {
         success: false,
         error: {
           abbrev: "ECINV",
-          message: "Invalid state in controller (HDC2); instanceStep must not be null"
+          message: "Invalid state in controller (HDC2); currentTimestep must not be null"
         }
       };
 
       const reportReq = req as ClientSentWorkerDataReportAction;
-      currentTimestep.instanceSave = decodeSaveData(reportReq.encodedSaveData);
+      try {
+        doSave(decodeSaveData(reportReq.encodedSaveData));
+      } catch (e: any) {
+        if ((e as ServerSentWorkerData)?.error != null)
+          return e as ServerSentWorkerData;
+      }
 
       return {
         success: true,
+        controllerState: "DISCONNECT",
       };
   }
-
-  console.error(`Not implemented yet: ${JSON.stringify(req)}`);
 
   return {
     success: false,
     error: {
       abbrev: "ECNOS",
-      message: `Not implemented yet: ${JSON.stringify(req)}`
+      message: `Not supported yet: ${JSON.stringify(req)}`
     }
   };
 }

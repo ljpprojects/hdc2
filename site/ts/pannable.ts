@@ -365,6 +365,27 @@ export class ChunkedPannable extends Pannable {
     return null;
   }
 
+  public removeElementsInChunkWhere(pos: [number, number], f: (e: HTMLElement) => boolean) {
+    console.trace("REMOVING ELEMENTS!!!");
+
+    const x = Math.trunc(pos[0] / this._chunkWidth) * this._chunkWidth;
+    const y = Math.trunc(pos[1] / this._chunkHeight) * this._chunkHeight;
+    const r: PositionRange = {
+      s: [x, y],
+      e: [x + this._chunkWidth, y + this._chunkHeight]
+    };
+
+    const c = this.lookupChunk(r);
+    if (c == null) return false;
+
+    let p = c.es.length;
+
+    // If f(e) is true then the element will be removed
+    c.es = c.es.filter(e => !f(e));
+
+    return p !== c.es.length;
+  }
+
   public insertElement(el: HTMLElement, pos: [number, number], loadChunk: boolean = false) {
     const x = Math.trunc(pos[0] / this._chunkWidth) * this._chunkWidth;
     const y = Math.trunc(pos[1] / this._chunkHeight) * this._chunkHeight;
@@ -392,8 +413,6 @@ export class ChunkedPannable extends Pannable {
     if (c == null) return false;
     if (c.loaded) return true;
 
-    console.log(c);
-
     this.el.append(...c.es);
     c.loaded = true;
     return true;
@@ -403,8 +422,6 @@ export class ChunkedPannable extends Pannable {
     const c = this.lookupChunk(r);
     if (c == null) return;
     if (!c.loaded) return;
-
-    console.trace("Unloading chunk", r);
 
     // Remove the chunk's elements
     for (const e of c.es) {

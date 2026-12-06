@@ -1,7 +1,6 @@
-import {currentTimestep} from "../state";
-import {multiversesViewTemplate, viewArea} from "../elements";
-import {multiverseScrollContainer} from "../multiverse";
-import {instanceUrl, processResponse} from "./index";
+import { currentTimestep } from "../state";
+import { instanceViewTemplate, viewArea } from "../elements";
+import { instanceUrl } from "./index";
 
 let savedViews = new Map<number, ParentNode>();
 
@@ -14,9 +13,8 @@ export const switchToInstanceView = () => {
         return;
     }
 
-    const view = multiversesViewTemplate.content.cloneNode(true) as ParentNode;
+    const view = instanceViewTemplate.content.cloneNode(true) as ParentNode;
     const frame = view.querySelector<HTMLIFrameElement>("#instance-frame")!;
-    console.trace("F", frame);
     frame.src = instanceUrl.value;
 
     viewArea.replaceChildren(view);
@@ -24,6 +22,5 @@ export const switchToInstanceView = () => {
 
 export const exitInstanceView = () => {
     if (currentTimestep == null) throw "Current timestep must not be null";
-    console.trace("Running destructor")
     savedViews.set(currentTimestep.id, viewArea.cloneNode(true) as ParentNode);
 }

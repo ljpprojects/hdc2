@@ -22,6 +22,9 @@ export const timestepLineConnTemplate =
 export const timelinesViewTemplate =
   document.getElementById("timelines-view-template")! as HTMLTemplateElement;
 
+export const instanceViewTemplate =
+  document.getElementById("instance-view-template")! as HTMLTemplateElement;
+
 export const newMvActionButton = document.getElementById("new-mv")!;
 export const deleteMvActionButton = document.getElementById("delete-mv")!;
 export const mvEditNicknameActionButton = document.getElementById("mv-editnickname")!;

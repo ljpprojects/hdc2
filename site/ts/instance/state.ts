@@ -1,4 +1,9 @@
-import { nickname } from "../state";
+import { processResponse } from ".";
+import { currentTimestep, nickname } from "../state";
+import { succeedStep } from "../stepview";
+import { createSuccessorStep, forkStep, TimeStep } from "../timestep";
+import { swapToView, View } from "../view";
+import { ServerSentWorkerData } from "./message";
 
 export type HDCNumberFormat = "standard" | "compact" | "scientific"
 
@@ -14,8 +19,8 @@ export const DEFAULT_SETTINGS: Readonly<HDCSettings> = Object.freeze({
   decimalPrecision: 2,
   numberFormat: "standard",
   maxLdbdPlaces: 15,
-  enableGambling: false,
-  enableSounds: true,
+  enableGambling: true,
+  enableSounds: false,
 } as HDCSettings);
 
 export type HDCSaveData = {
@@ -87,8 +92,6 @@ export const decodeSaveData = function (
     const decoder = new TextDecoder("utf-8");
     const text = decoder.decode(raw);
 
-    console.log(text);
-
     const save = JSON.parse(text) as HDCSaveData;
 
     return save;
@@ -107,3 +110,35 @@ export const generateEncodedSave = (from: HDCSaveData): string => {
 
   return encoded;
 };
+
+export const doSave = (data: HDCSaveData) => {
+  if (currentTimestep == null) throw "Current timestep must not be null";
+
+  // I will not guarantee that exiting the instance view won't ever clear
+  // currentTimestep
+  const step = currentTimestep;
+
+  if (step.forkedTo != null && step.next != null) throw {
+    success: false,
+    error: {
+      abbrev: "ECINV",
+      message: "This step is already succeeded linearly and non-linearly, how did you get here?",
+    }
+  } satisfies ServerSentWorkerData;
+
+  let nextStep: TimeStep;
+  if (step.next != null) {
+    // We need a non-linear continuation (a fork of the current step)
+    nextStep = forkStep(step, data);
+  } else {
+    // Linear continuation
+    nextStep = createSuccessorStep(step, data)
+  }
+
+  const deltaSeconds = (nextStep.creationTime - step.creationTime) / 1000;
+  const earnedPassive = step.instanceSave.hdps * deltaSeconds;
+  nextStep.instanceSave.hdc += earnedPassive;
+  nextStep.instanceSave.hdnw += earnedPassive;
+
+  swapToView(View.GameTimelines);
+}

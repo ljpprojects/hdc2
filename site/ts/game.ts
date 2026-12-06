@@ -25,5 +25,6 @@ gameViewButton.addEventListener("click", () => swapToView(View.GameMultiverses))
 // init game state
 load();
 
-import "./instance";
+import { messageListener } from "./instance";
 
+window.addEventListener("message", messageListener);

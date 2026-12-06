@@ -5,11 +5,6 @@ The official sequel to hot dog clicker.
 This game is like hot dog clicker, but it will fuck with your mind a lot more.
 I have added the multiverse to hot dog clicker in this sequel. Enjoy.
 
-## New Additions
-
-You can play anonymously or create an account and access saves from any device
-
-
 ## Premise
 
 This game is like playing multiple instances of hot dog clicker at once.
@@ -46,14 +41,24 @@ is the net worth accumulated in the instance.
 
 - Panning navigation (no multitouch, needs refining)
 - View switching
-- Non-functional multiverse & stats view
-- Multiverse rendering (still needs refining)
+- Non-functional stats view
+- Functional multiverses, timelines, and instance views
+- Linear step continuation via save
+
+And this is what I am focusing on currently:
+
+- Progress indicators or even a feed (e.g. a little popup showing how much passive income was just made, etc.)
+- Offline saving system
+
+And in the near future:
+
+- Titlescreen
 
 ### Backend
 
-- Nothing...
+- Fuck all
 
 ---
 
-If I had to guess, a playable version will probably be available at earliest
-around christmas.
+If I had to guess, a playable version will probably be available maybe a bit
+before christmas, but expect it to be very heavily stripped down.

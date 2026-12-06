@@ -1,8 +1,8 @@
-import { processMessage, ServerSentWorkerData } from "./message";
+import { ClientSentWorkerData, processMessage, ServerSentWorkerData } from "./message";
 import { SharedMutable } from "../SharedMutable";
-import {currentTimestep, testModeEnabled} from "../state";
+import { currentTimestep } from "../state";
 
-export const instanceUrl = new SharedMutable("https://dev.hdc.ljpprojects.org");
+export const instanceUrl = new SharedMutable("http://localhost:8888");
 
 export const processResponse = (r: ServerSentWorkerData): ServerSentWorkerData => {
   r.isIframeResponse = true;
@@ -12,7 +12,7 @@ export const processResponse = (r: ServerSentWorkerData): ServerSentWorkerData =
   return r;
 }
 
-window.addEventListener("message", (e) => {
+export const messageListener = (e: MessageEvent<ClientSentWorkerData>) => {
   const res = processMessage(e);
 
   res.isIframeResponse = true;
@@ -20,13 +20,11 @@ window.addEventListener("message", (e) => {
 
   if (!res.success) {
     console.error("Sending failure to instance", res);
+  } else {
+    console.trace("Sending success to instance", res);
   }
 
   e.source!.postMessage(res, {
     targetOrigin: "*",
   });
-});
-
-if (testModeEnabled) {
-  instanceUrl.value = "http://localhost:8888";
-}
+};

@@ -51,7 +51,6 @@ export class ContextMenu<Ctx = void> {
 
     for (const [i, el] of this.elements.entries()) {
       if (n > 0 && i >= n) {
-        console.log("Hiding el", i, n, n > 0, n > 0 && i >= n)
         el.style.display = "none";
         continue;
       }
@@ -60,8 +59,6 @@ export class ContextMenu<Ctx = void> {
 
       let [dx, dy] = this.positionTable[i];
       const rect = el.getBoundingClientRect();
-
-      console.log(dx, dy)
 
       // Adjust dx and dy so that they are relative to the top/left edge of the
       // element, not the centre

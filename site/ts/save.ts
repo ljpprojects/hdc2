@@ -16,10 +16,11 @@ export type HDC2SaveData = {
 export const DEFAULT_ROOT_STEP: Readonly<TimeStep> = Object.freeze({
   id: 0,
   creationTime: Date.now(),
-  instanceSave: DEFAULT_INSTANCE_SAVE,
+  instanceSave: structuredClone(DEFAULT_INSTANCE_SAVE),
   name: null,
   next: null,
   forkedTo: null,
+  tlNo: 0
 });
 
 export const DEFAULT_TIMELINE: Readonly<Timeline> = Object.freeze({
@@ -31,7 +32,7 @@ export const DEFAULT_TIMELINE: Readonly<Timeline> = Object.freeze({
 export const DEFAULT_MULTIVERSE: Readonly<Multiverse> = Object.freeze({
   id: 0,
   name: "lmnopoverse",
-  timelines: [DEFAULT_TIMELINE],
+  timelines: [structuredClone(DEFAULT_TIMELINE)],
 });
 
 export const DEFAULT_SAVE_DATA: Readonly<HDC2SaveData> = Object.freeze({

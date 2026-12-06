@@ -2,10 +2,10 @@ import { ContextMenu } from "./ctxmenu";
 import { deleteMvActionButton, multiversesViewTemplate, multiverseTemplate, mvEditNicknameActionButton, newMvActionButton, viewArea, multiverseEnterActionButton } from "./elements";
 import { Pannable } from "./pannable";
 import { DEFAULT_TIMELINE } from "./save";
-import { currentMultiverse, enterMultiverse, multiverses } from "./state";
+import { enterMultiverse, multiverses } from "./state";
 import { Timeline } from "./timeline";
-import { countStepsNonLinear, switchToTimestepsView } from "./timestep";
-import { swapToView, View, vminToPx } from "./view";
+import { countStepsNonLinear } from "./timestep";
+import { vminToPx } from "./view";
 
 export type Multiverse = {
   id: number,
@@ -42,7 +42,6 @@ const scanArea = () => {
 
   multiverseArea?.addEventListener("contextmenu", (e) => {
     e.preventDefault();
-    console.trace("Context menu shown from area element");
     multiverseCxMenu.showMenu([e.clientX, e.clientY], null, 1);
   });
 
@@ -112,15 +111,12 @@ const attachMvElListeners = (mv: Multiverse, el: HTMLElement) => {
   el.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    console.trace("Context menu shown from multiverse element");
     multiverseCxMenu.showMenu([e.clientX, e.clientY], mv);
   }, { capture: true });
 };
 
 export const drawMultiverse = (mv: Multiverse, radiusPx: number, angleDeg: number): HTMLElement => {
   if (multiverseScrollContainer == null) throw "Scroll container must not be null";
-
-  console.trace("r-theta", radiusPx, angleDeg);
 
   const angleRad = angleDeg * (Math.PI / 180);
 
@@ -152,8 +148,6 @@ export const drawMultiverse = (mv: Multiverse, radiusPx: number, angleDeg: numbe
   const x = d * Math.sin(angleRad) - radiusPx;
   const y = -(d * Math.cos(angleRad)) - radiusPx; // A y of -2 means we need top: 2px, and vice versa
 
-  console.log(minDist, checkedCircles.length > 0 ? vminToPx(MULTIVERSE_GAP_VMIN) : 0, d, Math.sin(angleRad), d * Math.sin(angleRad));
-
   const content = multiverseTemplate.content.cloneNode(true) as ParentNode;
   const el = content.querySelector<HTMLElement>(".multiverse")!;
 
@@ -174,7 +168,6 @@ export const drawMultiverse = (mv: Multiverse, radiusPx: number, angleDeg: numbe
 window.drawMultiverse = drawMultiverse;
 
 export const drawMultiverses = () => {
-  console.trace(multiverses.value);
   const counts = multiverses.value.map((mv) => countStepsNonLinear(mv.timelines[0].rootStep));
   const min = counts.reduce((min, c) => Math.min(min, c), Infinity);
   const max = counts.reduce((max, c) => Math.max(max, c), -Infinity);
@@ -195,7 +188,7 @@ export const createMultiverse = () => {
   const mv: Multiverse = {
     id: ++lastMultiverseId,
     name: "New multiverse",
-    timelines: [DEFAULT_TIMELINE]
+    timelines: [structuredClone(DEFAULT_TIMELINE)]
   };
 
   multiverses.value.push(mv);
@@ -204,14 +197,11 @@ export const createMultiverse = () => {
   const min = counts.reduce((min, c) => Math.min(min, c), Infinity);
   const max = counts.reduce((max, c) => Math.max(max, c), -Infinity);
 
-  console.log("min-max", min, max);
-
   const n = 0;
   const radiusPx = vminToPx(getMultiverseDrawRadius(min, max, n));
   const angle = (lastAngle + ANGLE_INCREMENT) % 360;
   const el = drawMultiverse(mv, radiusPx, angle);
   lastAngle = angle;
-  console.log("angle", angle);
   el.title = mv.name;
 }
 
@@ -221,7 +211,6 @@ export let multiversePan: Pannable;
 
 export const switchToMultiverseView = () => {
   if (savedView != null) {
-    console.trace("Using saved view")
     viewArea.replaceChildren(...savedView.childNodes);
     multiverseScrollContainer = viewArea.querySelector("#mv-scroll-container")!;
 
@@ -257,7 +246,6 @@ export const switchToMultiverseView = () => {
 
   multiverseEnterActionButton.onclick = () => {
     const ctx = multiverseCxMenu.ctx;
-    console.trace(ctx);
     if (ctx == null) return;
 
     enterMultiverse(ctx);
@@ -265,7 +253,6 @@ export const switchToMultiverseView = () => {
 };
 
 export const exitMultiverseView = () => {
-  console.trace("Running destructor")
   savedView = viewArea.cloneNode(true) as ParentNode;
   multiverseCxMenu.hideMenu();
 }

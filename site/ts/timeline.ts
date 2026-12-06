@@ -7,3 +7,4 @@ export type Timeline = {
   name: string | null,
   rootStep: TimeStep,
 };
+
