@@ -14,15 +14,16 @@ requestAnimationFrame(evloop);
 
 import { gameViewButton, statsViewButton } from "./elements";
 import { swapToView, View } from "./view";
-import { scanTsElements } from "./timestep";
 import "./state";
+import { load } from "./save";
 
 statsViewButton.addEventListener("click", () => swapToView(View.Stats));
 
 // TODO: save which game view we are in when switching from this
 gameViewButton.addEventListener("click", () => swapToView(View.GameMultiverses));
 
-scanTsElements();
+// init game state
+load();
 
-// @ts-ignore
-window.populateDummySteps(10000, 0.3);
+import "./instance";
+

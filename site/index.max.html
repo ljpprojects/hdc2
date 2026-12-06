@@ -9,6 +9,17 @@
     <meta charset="utf-8" />
     <link rel="canonical" href="https://hdc2.ljpprojects.org/" />
     <link rel="stylesheet" href="/dist/index-min.css" />
+
+    <link rel="shortcut icon" href="https://ljpprojects.org/assets/neologo.png" sizes="any" type="image/png" />
+    <link rel="icon" href="https://ljpprojects.org/assets/neologo.png" sizes="any" type="image/png" />
+    <link rel="mask-icon" href="https://ljpprojects.org/assets/neologo.png" sizes="any" type="image/png" />
+    <link rel="apple-touch-icon" href="https://ljpprojects.org/assets/neologo.png" sizes="any" type="image/png" />
+
+    <link rel="shortcut icon" href="https://ljpprojects.org/assets/neologo.svg" sizes="any" type="image/svg+xml" />
+    <link rel="icon" href="https://ljpprojects.org/assets/neologo.svg" sizes="any" type="image/svg+xml" />
+    <link rel="mask-icon" href="https://ljpprojects.org/assets/neologo.svg" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="https://ljpprojects.org/assets/neologo.svg" sizes="any" type="image/svg+xml" />
+    <script src="ts/elements.ts"></script>
 </head>
 
 <body>
@@ -23,19 +34,84 @@
             <button title="Menu" id="menu" data-click-sound data-hover-sound aria-label="Menu">
                 <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
             </button>
+            <button title="Help" id="help" data-click-sound data-hover-sound aria-label="Menu">
+                <img src="/assets/help.svg" width="50" draggable="false" alt="Help" aria-hidden />
+            </button>
         </nav>
 
-        <section id="view" data-showing="game-timelines">
-            <section id="quick-stats">
-                <p>Hot dogs: <span id="hds">0</span></p>
-            </section>
-            <!-- Pannable/zoomable area where we draw the user's timelines -->
-            <section id="timelines-area">
-                <section id="ts-scroll-container">
-                </section>
-            </section>
+        <section id="view" data-showing="help">
+            <h1 style="text-align: center">Welcome to Hot Dog Clicker 2: Electric Boogaloo!</h1>
+
+            <p>
+                This is the proof of concept for the sequel to the original Hot
+                Dog Clicker game. You can change the view you are in on the
+                left sidebar. Currently there is very little functionality.
+                <br />
+                You cannot switch back to this view, why would you want to? Once
+                I finish the main menu there might be a help button to view this
+                again, but for now there isn't.
+            </p>
+
+            <div style="display: flex; gap: 1vw; align-items: center;">
+                <img src="/assets/stats.svg" width="50" draggable="false" alt="Stats" aria-hidden />
+                Stats view
+            </div>
+
+            <br />
+
+            <div style="display: flex; gap: 1vw; align-items: center">
+                <img src="/assets/game.svg" width="50" draggable="false" alt="Game" aria-hidden />
+                Game view
+            </div>
+
+            <br />
+
+            <div style="display: flex; gap: 1vw; align-items: center">
+                <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+                Main Menu (this does not work)
+            </div>
+
+            <br />
+
+            <div style="display: flex; gap: 1vw; align-items: center">
+                <img src="/assets/help.svg" width="50" draggable="false" alt="Help" aria-hidden />
+                Help (that's this view)
+            </div>
+
+            <br />
+
+            <p>
+                Every button has a title which says what it does, hover over it
+                to see it.
+            </p>
+
+            <img style="width: 10vmin" src="https://ljpprojects.org/assets/neologo.svg" />
+            <p>Created by ljpprojects</p>
+
+            <noscript>
+                <p>
+                    Also, you need JS enabled to play this game, it heavily
+                    relies on it!
+                </p>
+            </noscript>
         </section>
     </main>
+
+    <!-- TODO: finish this -->
+    <template id="instance-view-template">
+        <iframe id="instance-frame" src="http://localhost:8888"></iframe>
+    </template>
+
+    <template id="timelines-view-template">
+        <section id="quick-stats">
+            <p>Hot dogs: <span id="hds">0</span></p>
+        </section>
+        <!-- Pannable/zoomable area where we draw the user's timelines -->
+        <section id="timelines-area">
+            <section id="ts-scroll-container">
+            </section>
+        </section>
+    </template>
 
     <template id="ts-template">
         <div class="timestep"></div>
@@ -45,7 +121,7 @@
         <div class="ts-line-con"></div>
     </template>
 
-    <template id="help-view">
+    <template id="help-view-template">
         <h1 style="text-align: center">Welcome to Hot Dog Clicker 2: Electric Boogaloo!</h1>
 
         <p>
@@ -96,19 +172,56 @@
         <div class="multiverse" style="width: 80vmin"></div>
     </template>
 
+    <!-- Context menu elements -->
+
+    <!-- Multiverse cx menu -->
+
     <li id="new-mv" class="menuitem">
-        <button title="New Multiverse" data-click-sound data-hover-sound aria-label="Menu">
+        <button title="New Multiverse" data-click-sound data-hover-sound aria-label="New Multiverse">
             <img src="/assets/new-mv.svg" width="50" draggable="false" alt="New Multiverse" aria-hidden />
         </button>
     </li>
     <li id="delete-mv" class="menuitem">
-        <button title="Delete Multiverse" data-click-sound data-hover-sound aria-label="Menu">
+        <button title="Delete Multiverse" data-click-sound data-hover-sound aria-label="Delete Multiverse">
             <img src="/assets/delete-mv.svg" width="50" draggable="false" alt="Delete Multiverse" aria-hidden />
         </button>
     </li>
     <li id="mv-editnickname" class="menuitem">
-        <button title="Edit Nickname" data-click-sound data-hover-sound aria-label="Menu">
+        <button title="Edit Nickname" data-click-sound data-hover-sound aria-label="Edit Nickname">
             <img src="/assets/change-nickname.svg" width="50" draggable="false" alt="Edit Nickname" aria-hidden />
+        </button>
+    </li>
+    <li id="mv-enter" class="menuitem">
+        <button title="Enter" data-click-sound data-hover-sound aria-label="Menu">
+            <img src="/assets/enter.svg" width="50" draggable="false" alt="Enter" aria-hidden />
+        </button>
+    </li>
+
+    <!-- Timestep cx menu -->
+
+    <li id="delete-ts" class="menuitem">
+        <button title="Delete Timestep" data-click-sound data-hover-sound aria-label="Delete Timestep">
+            <img src="/assets/delete-step.svg" width="50" draggable="false" alt="Delete Timestep" aria-hidden />
+        </button>
+    </li>
+    <li id="fork-ts" class="menuitem">
+        <button title="Fork Timestep" data-click-sound data-hover-sound aria-label="Fork Timestep">
+            <img src="/assets/fork.svg" width="50" draggable="false" alt="Fork Timestep" aria-hidden />
+        </button>
+    </li>
+    <li id="isolate-tl" class="menuitem">
+        <button title="Isolate Timeline" data-click-sound data-hover-sound aria-label="Isolate Timeline">
+            <img src="/assets/isolate.svg" width="50" draggable="false" alt="Isolate Timeline" aria-hidden />
+        </button>
+    </li>
+    <li id="ts-editnickname" class="menuitem">
+        <button title="Edit Nickname" data-click-sound data-hover-sound aria-label="Edit Nickname">
+            <img src="/assets/change-nickname.svg" width="50" draggable="false" alt="Edit Nickname" aria-hidden />
+        </button>
+    </li>
+    <li id="ts-enter" class="menuitem">
+        <button title="Enter" data-click-sound data-hover-sound aria-label="Menu">
+            <img src="/assets/enter.svg" width="50" draggable="false" alt="Enter" aria-hidden />
         </button>
     </li>
 

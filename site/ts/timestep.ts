@@ -1,15 +1,74 @@
-import { timestepLineConnTemplate, timestepTemplate } from "./elements";
-import { DBData } from "./instance/message";
+import {
+    deleteTsActionButton, forkTsActionButton, isolateTlActionButton,
+    timelinesViewTemplate, timestepEnterActionButton,
+    timestepLineConnTemplate,
+    timestepTemplate, tsEditNicknameActionButton,
+    viewArea
+} from "./elements";
+import { HDCSaveData } from "./instance/state";
 import { ChunkedPannable } from "./pannable";
+import {currentMultiverse, enterTimestep} from "./state";
+import { vminToPx } from "./view";
+import {ContextMenu} from "./ctxmenu";
 
 // A timestep can be represented just as a save of an instance, with some other
 // metadata
 export type TimeStep = {
-  next: TimeStep | null,
-  forkedTo: TimeStep | null,
-  instanceSave: DBData,
-  creationTime: number, // UNIX timestamp (in ms)
-  id: string, // 12 byte ID (base64-encoded, 9 bytes raw) for the time step
+    id: number,
+    name: string | null,
+
+    next: TimeStep | null,
+    forkedTo: TimeStep | null,
+
+    instanceSave: HDCSaveData,
+    creationTime: number, // UNIX timestamp (in ms)
+};
+
+export const timeStepDisplay = (s: TimeStep) => s.name != null
+    ? `${s.name} (${s.id.toString(16)})`
+    : s.id.toString(16)
+
+export const stepForkDisplay = (f: TimeStep, t: TimeStep) =>
+    `${timeStepDisplay(f)} => ${timeStepDisplay(t)}`
+
+export const reduceStepTreeLinear = <R>(root: TimeStep, f: (state: R, cur: TimeStep, i: number) => R, init: R): R => {
+    let r = init;
+    let s: TimeStep | null = root;
+    for (let i = 0; s != null; s = s.next) {
+        r = f(r, s, i++);
+    }
+
+    return r;
+}
+
+export const reduceStepTreeNonLinear = <R>(root: TimeStep, f: (state: R, cur: TimeStep, i: number) => R, init: R): R => {
+    // When there is a fork push the step we need to fork from to this stack
+    const forkStack: TimeStep[] = [];
+    let currentStep = root;
+    let res = init;
+    let i = 0;
+
+    while (true) {
+        res = f(res, currentStep, i++);
+
+        // If this node is forked, push it to the forkStack
+        if (currentStep.forkedTo != null) forkStack.push(currentStep);
+
+        // If the next step is null then we need to continue down the top of the
+        // fork stack, or break if it is empty
+        if (currentStep.next == null) {
+            if (forkStack.length === 0) break;
+
+            const s = forkStack.pop()!;
+            currentStep = s.forkedTo!;
+
+            continue;
+        }
+
+        currentStep = currentStep.next;
+    }
+
+    return res;
 };
 
 /**
@@ -18,43 +77,8 @@ export type TimeStep = {
  * @param root The root step
  * @returns The number of steps, not following forks
  */
-export const countStepsLinear = (root: TimeStep) => {
-  let n = 0;
-  let s: TimeStep | null = root;
-  for (; s != null; n++, s = s.next) { }
-
-  return n;
-}
-
-// Why use recursion when you can have a state machine?
-
-enum CSNLIKontKind {
-  CountLinear,
-  Add,
-  Done,
-}
-
-type CSNLIDoneKont = {
-  kind: CSNLIKontKind.Done
-};
-
-type CSNLICountLinearKont = {
-  kind: CSNLIKontKind.CountLinear,
-  nextStep: TimeStep | null,
-  n: number,
-};
-
-type CSNLIAddKont = {
-  kind: CSNLIKontKind.Add,
-  forkedCount: number,
-};
-
-type CSNLIKont = (CSNLIDoneKont | CSNLICountLinearKont | CSNLIAddKont);
-
-enum CSNLIState {
-  Count,
-  Apply
-}
+export const countStepsLinear = (root: TimeStep): number =>
+    reduceStepTreeLinear(root, (acc) => acc + 1, 0);
 
 /**
  * Count steps in a non-linear sequence (following forks recursively, although
@@ -62,64 +86,8 @@ enum CSNLIState {
  * @param root The root timestep
  * @returns The number of steps, following forks
  */
-export const countStepsNonLinear = (root: TimeStep): number => {
-  const konts: CSNLIKont[] = [{
-    kind: CSNLIKontKind.Done
-  }];
-
-  let state = CSNLIState.Count;
-  let step: TimeStep | null = root;
-  let n = 0;
-
-  while (true) {
-    switch (state) {
-      case CSNLIState.Count:
-        if (step == null) {
-          // Base case is to pass n to the kont
-          state = CSNLIState.Apply;
-          continue;
-        };
-
-        // Queue up counting the linear steps
-        konts.push({
-          kind: CSNLIKontKind.CountLinear,
-          nextStep: step.next,
-          n
-        });
-
-        // Count forked steps now (using n = 0)
-        n = 0;
-        step = step.forkedTo;
-
-        continue;
-      case CSNLIState.Apply:
-        const kont = konts[konts.length - 1];
-        switch (kont.kind) {
-          case CSNLIKontKind.Done:
-            return n;
-          case CSNLIKontKind.CountLinear:
-            // The forked count is in n
-
-            konts.pop();
-            konts.push({
-              kind: CSNLIKontKind.Add,
-              forkedCount: n,
-            });
-
-            n = kont.n + 1;
-            step = kont.nextStep;
-            state = CSNLIState.Count;
-            continue;
-          case CSNLIKontKind.Add:
-            // n has the linear count
-
-            n += kont.forkedCount;
-            konts.pop();
-            continue;
-        }
-    }
-  }
-}
+export const countStepsNonLinear = (root: TimeStep | null): number =>
+    root == null ? 0 : reduceStepTreeNonLinear(root, (acc) => acc + 1, 0);
 
 // Might be null, rescan when switching to this view!!!
 export let timelinesArea: HTMLElement | null = null;
@@ -128,11 +96,68 @@ export let tsScrollContainer: HTMLElement | null = null;
 let timestepPan: ChunkedPannable;
 
 export const scanTsElements = () => {
-  timelinesArea = document.getElementById("timelines-area")!;
-  tsScrollContainer = document.getElementById("ts-scroll-container")!;
-  timestepPan = new ChunkedPannable(tsScrollContainer, {
-    interact: timelinesArea
-  });
+    timelinesArea = document.getElementById("timelines-area")!;
+    timelinesArea.addEventListener("click", () => {
+        timestepCxMenu.hideMenu();
+        timestepConnCxMenu.hideMenu();
+        forkConnCxMenu.hideMenu();
+    });
+    tsScrollContainer = document.getElementById("ts-scroll-container")!;
+    timestepPan = new ChunkedPannable(tsScrollContainer, {
+        interact: timelinesArea
+    });
+};
+
+export const timestepCxMenu = new ContextMenu<TimeStep | null>([
+    deleteTsActionButton,
+    tsEditNicknameActionButton,
+    timestepEnterActionButton,
+], "ts-ctxmenu");
+
+export const timestepConnCxMenu = new ContextMenu<TimeStep | null>([
+    forkTsActionButton,
+], "ts-conn-ctxmenu");
+
+export const forkConnCxMenu = new ContextMenu<{ from: TimeStep, to: TimeStep } | null>([
+    isolateTlActionButton,
+], "ts-conn-ctxmenu");
+
+timestepEnterActionButton.addEventListener("click", () => {
+    const step = timestepCxMenu.ctx;
+    if (step == null) return;
+
+    enterTimestep(step);
+})
+
+let savedViews = new Map<number, ParentNode | null>();
+
+export const switchToTimestepsView = (rootestRoot: TimeStep) => {
+    if (currentMultiverse == null) return;
+
+    const savedView = savedViews.get(currentMultiverse.id);
+    if (savedView != null) {
+        console.trace("Using saved view")
+        viewArea.replaceChildren(...savedView.childNodes);
+
+        scanTsElements();
+
+        return;
+    }
+
+    const view = timelinesViewTemplate.content.cloneNode(true) as ParentNode;
+    viewArea.replaceChildren(view);
+
+    scanTsElements();
+
+    console.trace("Drawing from", rootestRoot);
+    drawStepTree(rootestRoot);
+    timestepPan.pan = [0, 0];
+}
+
+export const exitTimestepsView = () => {
+    if (currentMultiverse == null) return;
+    console.trace("Saving view (timesteps)");
+    savedViews.set(currentMultiverse.id, viewArea.cloneNode(true) as ParentNode);
 }
 
 export const STEP_SIZE_VMIN = 10; // Keep in sync with stylesheet!!!
@@ -140,149 +165,211 @@ export const CONN_HEIGHT_VMIN = 5; // Keep in sync with stylesheet!!!
 export const CONN_WIDTH_VMIN = 1; // Keep in sync with stylesheet!!!
 export const TIMELINE_PAD_VMIN = 5;
 
-export let vminToPxConv = Math.min(window.innerWidth, window.innerHeight);
-document.addEventListener("resize", (_e) => {
-  vminToPxConv = Math.min(window.innerWidth, window.innerHeight);
-})
+// Keep track of the current Y only, we compute the x based on the timeline
+// number each time
+let currentY: number = 0;
 
-const vminToPx = (vmin: number) => vmin * vminToPxConv / 100;
+const hstep = 7.2;
 
-let currentPos: [number, number] = [0, 0];
+const sampleColourStr = (tlNo: number) => {
+    const col = {
+        h: (348 + hstep * tlNo) % 360,
+        s: 5/6,
+        l: 8/17,
+    };
 
-const drawStep = (step: TimeStep, succeeded: boolean = false) => {
-  if (tsScrollContainer == null) throw "tsScrollContainer is null";
+    return `hsl(${col.h.toFixed(3)} ${(col.s * 100).toFixed(3)}% ${(col.l * 100).toFixed(3)}%)`;
+}
 
-  const content = timestepTemplate.content.cloneNode(true) as DocumentFragment;
-  const stepEl = content.querySelector<HTMLElement>(".timestep")!;
+const attachStepElListeners = (step: TimeStep, el: HTMLElement) => {
+    el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        timestepConnCxMenu.hideMenu();
+        forkConnCxMenu.hideMenu();
+        timestepCxMenu.toggleMenu([e.clientX, e.clientY], step);
+    });
+};
 
-  stepEl.style.left = `${currentPos[0]}px`;
-  stepEl.style.top = `${currentPos[1]}px`;
-  stepEl.title = step.id;
+const attachConnElListeners = (from: TimeStep, el: HTMLElement) => {
+    el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        forkConnCxMenu.hideMenu();
+        timestepCxMenu.hideMenu();
+        timestepConnCxMenu.toggleMenu([e.clientX, e.clientY], from);
+    });
+};
 
-  timestepPan.insertElement(stepEl, currentPos);
+const attachForkElListeners = (from: TimeStep, to: TimeStep, el: HTMLElement) => {
+    el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        timestepConnCxMenu.hideMenu();
+        timestepCxMenu.hideMenu();
+        forkConnCxMenu.toggleMenu([e.clientX, e.clientY], { from, to });
+    });
+};
 
-  currentPos[1] += vminToPx(STEP_SIZE_VMIN);
+const drawStep = (step: TimeStep, tlNo: number, succeeded: boolean = false) => {
+    if (tsScrollContainer == null) throw "tsScrollContainer is null";
 
-  const connContent =
-    timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+    const content = timestepTemplate.content.cloneNode(true) as DocumentFragment;
+    const stepEl = content.querySelector<HTMLElement>(".timestep")!;
 
-  const connEl = connContent.querySelector<HTMLElement>(".ts-line-con")!;
+    const x = tlNo * (vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN));
+    const colStr = sampleColourStr(tlNo);
 
-  const connX = currentPos[0] + vminToPx(STEP_SIZE_VMIN) / 2
-    - vminToPx(CONN_WIDTH_VMIN) / 2;
+    stepEl.style.left = `${x}px`;
+    stepEl.style.top = `${currentY}px`;
+    stepEl.style.backgroundColor = colStr;
+    stepEl.title = timeStepDisplay(step);
+    stepEl.id = `timeline-${step.id}`;
 
-  connEl.style.left = `${connX}px`;
-  connEl.style.top = `${currentPos[1]}px`;
-  connEl.title = step.id;
+    timestepPan.insertElement(stepEl, [x, currentY]);
 
-  timestepPan.insertElement(connEl, [connX, currentPos[1]]);
+    currentY += vminToPx(STEP_SIZE_VMIN);
 
-  currentPos[1] += vminToPx(CONN_HEIGHT_VMIN);
+    const connContent =
+        timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
 
-  if (!succeeded) {
+    const connEl = connContent.querySelector<HTMLElement>(".ts-line-con")!;
+
+    const connX = x + vminToPx(STEP_SIZE_VMIN) / 2
+        - vminToPx(CONN_WIDTH_VMIN) / 2;
+
+    connEl.style.left = `${connX}px`;
+    connEl.style.top = `${currentY}px`;
+    connEl.style.backgroundColor = colStr;
+    connEl.title = timeStepDisplay(step);
+
+    timestepPan.insertElement(connEl, [connX, currentY]);
+
+    currentY += vminToPx(CONN_HEIGHT_VMIN);
+
+    if (!succeeded) {
+        const conn2Content =
+            timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+
+        const conn2El = conn2Content.querySelector<HTMLElement>(".ts-line-con")!;
+
+        conn2El.style.width = `${vminToPx(STEP_SIZE_VMIN)}px`;
+        conn2El.style.height = `${vminToPx(CONN_WIDTH_VMIN)}px`;
+        conn2El.style.left = `${x}px`;
+        conn2El.style.top = `${currentY}px`;
+        conn2El.style.backgroundColor = colStr;
+        conn2El.title = "TIMELINE END";
+
+        timestepPan.insertElement(conn2El, [x, currentY]);
+    }
+
+    attachStepElListeners(step, stepEl);
+    attachConnElListeners(step, connEl);
+};
+
+const drawFork = (
+    forked: TimeStep,
+    from: TimeStep,
+    fromTlNo: number,
+    nextTlNo: number,
+    succeeded: boolean = false
+) => {
+    if (tsScrollContainer == null) throw "tsScrollContainer is null";
+
+    const lastX = fromTlNo * (vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN));
+    const x = nextTlNo * (vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN));
+
+    const colStr = sampleColourStr(nextTlNo);
+    const lastColStr = sampleColourStr(fromTlNo);
+
+    // Draw connector from old x pos to current x pos
+
+    const connY = currentY - vminToPx(CONN_HEIGHT_VMIN) / 2
+        - vminToPx(CONN_WIDTH_VMIN) / 2;
+
+    const connX = lastX + vminToPx(STEP_SIZE_VMIN) / 2
+        + vminToPx(CONN_WIDTH_VMIN) / 2;
+
+    const conn1Content =
+        timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+
+    const conn1El = conn1Content.querySelector<HTMLElement>(".ts-line-con")!;
+
+    conn1El.style.height = `${vminToPx(CONN_WIDTH_VMIN)}px`;
+    conn1El.style.width = `${x - lastX}px`;
+    conn1El.style.left = `${connX}px`;
+    conn1El.style.top = `${connY}px`;
+    conn1El.style.background = `linear-gradient(to right, ${lastColStr}, ${colStr})`;
+    conn1El.title = stepForkDisplay(forked, from);
+
     const conn2Content =
-      timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+        timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
 
     const conn2El = conn2Content.querySelector<HTMLElement>(".ts-line-con")!;
 
-    conn2El.style.width = `${vminToPx(STEP_SIZE_VMIN)}px`;
-    conn2El.style.height = `${vminToPx(CONN_WIDTH_VMIN)}px`;
-    conn2El.style.left = `${currentPos[0]}px`;
-    conn2El.style.top = `${currentPos[1]}px`;
-    conn2El.title = step.id;
+    const conn2X = x + vminToPx(STEP_SIZE_VMIN) / 2
+        - vminToPx(CONN_WIDTH_VMIN) / 2;
 
-    timestepPan.insertElement(conn2El, currentPos);
-  }
+    conn2El.style.left = `${conn2X}px`;
+    conn2El.style.top = `${connY}px`;
+    conn2El.style.backgroundColor = colStr;
+    conn2El.title = stepForkDisplay(forked, from);
+
+    // Pollute that DOM baby!!!!
+    timestepPan.insertElement(conn1El, [connX, connY]);
+    timestepPan.insertElement(conn2El, [conn2X, connY]);
+
+    attachForkElListeners(from, forked, conn1El);
+    attachForkElListeners(from, forked, conn2El);
+
+    drawStep(forked, nextTlNo, succeeded);
 };
 
-const drawFork = (forked: TimeStep, succeeded: boolean = false) => {
-  if (tsScrollContainer == null) throw "tsScrollContainer is null";
-
-  const oldX = currentPos[0];
-
-  currentPos[0] += vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN);
-
-  // Draw connector from old x pos to current x pos
-
-  const connY = currentPos[1] - vminToPx(CONN_HEIGHT_VMIN) / 2
-    - vminToPx(CONN_WIDTH_VMIN) / 2;
-
-  const connX = oldX + vminToPx(STEP_SIZE_VMIN) / 2
-    + vminToPx(CONN_WIDTH_VMIN) / 2;
-
-  const conn1Content =
-    timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
-
-  const conn1El = conn1Content.querySelector<HTMLElement>(".ts-line-con")!;
-
-  conn1El.style.height = `${vminToPx(CONN_WIDTH_VMIN)}px`;
-  conn1El.style.width = `${currentPos[0] - oldX}px`;
-  conn1El.style.left = `${connX}px`;
-  conn1El.style.top = `${connY}px`;
-  conn1El.title = forked.id;
-
-  const conn2Content =
-    timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
-
-  const conn2El = conn2Content.querySelector<HTMLElement>(".ts-line-con")!;
-
-  const conn2X = currentPos[0] + vminToPx(STEP_SIZE_VMIN) / 2
-    - vminToPx(CONN_WIDTH_VMIN) / 2;
-
-  conn2El.style.left = `${conn2X}px`;
-  conn2El.style.top = `${connY}px`;
-  conn2El.title = forked.id;
-
-  // Pollute that DOM baby!!!!
-  timestepPan.insertElement(conn1El, [connX, connY]);
-  timestepPan.insertElement(conn2El, [conn2X, connY]);
-
-  drawStep(forked, succeeded);
-};
-
-// haha let's try to do an iterative version of this!!! HAHAHAH!!! Yay it has
-// backtracking too!!! HAHAHHAHAHHAHAHHAHAHHAHAJZCJGKFgawrleK>W%unb rvpleagru/I
-// ZBn;cXM
 export const drawStepTree = (root: TimeStep) => {
-  // When there is a fork push the step we need to fork from to this stack
-  const forkStack: { s: TimeStep, pos: [number, number] }[] = [];
-  let currentStep = root;
-  let followFork = false;
+    // When there is a fork push the step we need to fork from to this stack
+    const forkStack: { s: TimeStep, y: number, tlNo: number, fromTl: number }[] = [];
+    let currentStep = root;
+    let followFork = false;
+    let curTlNo = 0;
+    let fromTlNo = 0;
+    let maxTlNo = 0;
 
-  while (true) {
-    if (followFork) {
-      currentStep = currentStep.forkedTo!;
-      drawFork(currentStep, currentStep.next != null);
-      followFork = false;
-    } else {
-      // Draw this step
-      drawStep(currentStep, currentStep.next != null);
+    while (true) {
+        if (followFork) {
+            console.error("c", curTlNo, "f", fromTlNo, "m", maxTlNo);
+            drawFork(currentStep.forkedTo!, currentStep, fromTlNo, curTlNo, currentStep.next != null);
+            currentStep = currentStep.forkedTo!;
+            followFork = false;
+        } else {
+            // Draw this step
+            drawStep(currentStep, curTlNo, currentStep.next != null);
+        }
+
+        // If this node is forked, push it to the forkStack
+        if (currentStep.forkedTo != null) forkStack.push({
+            s: currentStep,
+            y: currentY,
+            tlNo: ++maxTlNo,
+            fromTl: curTlNo
+        });
+
+        // If the next step is null then we need to continue down the top of the
+        // fork stack, or break if it is empty
+        if (currentStep.next == null) {
+            if (forkStack.length === 0) break;
+
+            const { s, y, tlNo, fromTl } = forkStack.pop()!;
+
+            currentStep = s;
+            currentY = y;
+            curTlNo = tlNo;
+            fromTlNo = fromTl;
+            followFork = true;
+            continue;
+        }
+
+        currentStep = currentStep.next;
     }
-
-    // If this node is forked, push it to the forkStack
-    if (currentStep.forkedTo != null) forkStack.push({
-      s: currentStep,
-      pos: structuredClone(currentPos) as [number, number]
-    });
-
-    // If the next step is null then we need to continue down the top of the
-    // fork stack, or break if it is empty
-    if (currentStep.next == null) {
-      if (forkStack.length === 0) break;
-
-      const { s, pos } = forkStack.pop()!;
-
-      currentStep = s;
-      currentPos = pos;
-      followFork = true;
-      continue;
-    }
-
-    currentStep = currentStep.next;
-  }
 };
 
 export const clearDrawnSteps = () => {
-  tsScrollContainer?.replaceChildren();
-  currentPos = [0, 0];
+    tsScrollContainer?.replaceChildren();
+    currentY = 0;
 }

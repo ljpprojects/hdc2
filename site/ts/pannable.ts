@@ -31,21 +31,21 @@ export class Pannable {
     this.interact = opts?.interact ?? el;
     this.zoomRate = opts?.zoomRate ?? 0.01;
 
-    this.interact.addEventListener("pointerdown", (e) =>
-      this.pointers.set(e.pointerId, { pos: [e.clientX, e.clientY], pannable: this })
-    );
+    this.interact.addEventListener("pointerdown", (e) => {
+      if (e.buttons === 2) return; // Don't bother with right clicks
+      this.pointers.set(e.pointerId, { pos: [e.clientX, e.clientY], pannable: this });
+      this.interact.setPointerCapture(e.pointerId);
+    });
 
-    this.interact.addEventListener("pointerup", (e) =>
-      this.pointers.delete(e.pointerId)
-    );
+    this.interact.addEventListener("pointerup", (e) => {
+      this.pointers.delete(e.pointerId);
+      this.interact.releasePointerCapture(e.pointerId);
+    });
 
-    this.interact.addEventListener("pointercancel", (e) =>
-      this.pointers.delete(e.pointerId)
-    );
-
-    this.interact.addEventListener("pointerleave", (e) =>
-      this.pointers.delete(e.pointerId)
-    );
+    this.interact.addEventListener("pointercancel", (e) => {
+      this.pointers.delete(e.pointerId);
+      this.interact.releasePointerCapture(e.pointerId);
+    });
 
     this.interact.addEventListener("wheel", (e) => {
       e.preventDefault();
@@ -58,6 +58,8 @@ export class Pannable {
     });
 
     this.interact.addEventListener("pointermove", (e) => {
+      if (!this.interact.hasPointerCapture(e.pointerId)) return;
+
       const pointer = this.pointers.get(e.pointerId);
       if (pointer == null) return; // Pointer is not down
 
@@ -90,6 +92,8 @@ export class Pannable {
   }
 
   public zoomAnchored(z: number, cursorRel: [number, number]) {
+    if (z < 0.01) return;
+
     const oldZoom = this._zoom;
     this._zoom = z;
 
@@ -254,6 +258,8 @@ const CHUNK_OFFSET_TABLE: { [q: number]: [number, number][] } = {
   [Qmask.VCentre | Qmask.HCentre | Qmask.F_Unload]: [],
 };
 
+// One would jump to say that this is incredibly inefficient, so riddle me this:
+// Why does it run smoothly on an old-ass Lenovo Yoga 310?
 export class ChunkedPannable extends Pannable {
   private chunks: Chunk[] = [];
   private _chunkWidth: number;
@@ -279,11 +285,8 @@ export class ChunkedPannable extends Pannable {
     // centre of the viewable space
     // -p is the top left edge of that space
 
-    const vx = -p[0] + this.interact.clientWidth / 2;
-
-    this.pan;
-
-    const vy = -p[1] + this.interact.clientHeight / 2;
+    const vx = (-p[0] + this.interact.clientWidth / 2) / this._zoom;
+    const vy = (-p[1] + this.interact.clientHeight / 2) / this._zoom;
 
     const x = Math.trunc(vx / this._chunkWidth) * this._chunkWidth;
     const y = Math.trunc(vy / this._chunkHeight) * this._chunkHeight;
@@ -293,8 +296,6 @@ export class ChunkedPannable extends Pannable {
     };
 
     super.pan = p;
-
-    this.loadChunk(r); // Always load the chunk p is in
 
     const rx = vx % this._chunkWidth;
     const ry = vy % this._chunkHeight;
@@ -320,6 +321,10 @@ export class ChunkedPannable extends Pannable {
       qmask |= Qmask.VCentre;
     }
 
+    this.unloadAllChunks();
+
+    this.loadChunk(r); // Always load the chunk p is in
+
     // Use qmask as an index to a table of chunks to load
     const loadedChunks = CHUNK_OFFSET_TABLE[qmask];
     for (const [cx, cy] of loadedChunks) {
@@ -330,17 +335,6 @@ export class ChunkedPannable extends Pannable {
       const ey = sy + this._chunkHeight;
 
       this.loadChunk({ s: [sx, sy], e: [ex, ey] });
-    }
-
-    const unloadedChunks = CHUNK_OFFSET_TABLE[qmask | Qmask.F_Unload];
-    for (const [cx, cy] of unloadedChunks) {
-      const sx = x + cx * this._chunkWidth;
-      const sy = y + cy * this._chunkHeight;
-
-      const ex = sx + this._chunkWidth;
-      const ey = sy + this._chunkHeight;
-
-      this.unloadChunk({ s: [sx, sy], e: [ex, ey] });
     }
   }
 
@@ -371,7 +365,7 @@ export class ChunkedPannable extends Pannable {
     return null;
   }
 
-  public insertElement(el: HTMLElement, pos: [number, number]) {
+  public insertElement(el: HTMLElement, pos: [number, number], loadChunk: boolean = false) {
     const x = Math.trunc(pos[0] / this._chunkWidth) * this._chunkWidth;
     const y = Math.trunc(pos[1] / this._chunkHeight) * this._chunkHeight;
     const r: PositionRange = {
@@ -382,12 +376,15 @@ export class ChunkedPannable extends Pannable {
     const c = this.lookupChunk(r);
     if (c != null) {
       c.es.push(el);
+      if (loadChunk) this.loadChunk(r);
       return;
     }
 
     // If we are here we need to create that chunk
 
     this.chunks.push({ r, es: [el], loaded: false });
+
+    if (loadChunk) this.loadChunk(r);
   }
 
   private loadChunk(r: PositionRange) {
@@ -406,6 +403,8 @@ export class ChunkedPannable extends Pannable {
     const c = this.lookupChunk(r);
     if (c == null) return;
     if (!c.loaded) return;
+
+    console.trace("Unloading chunk", r);
 
     // Remove the chunk's elements
     for (const e of c.es) {

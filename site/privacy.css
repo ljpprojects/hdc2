@@ -1,0 +1,107 @@
+@import url("https://fonts.googleapis.com/css2?family=Tiny5&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
+:root {
+    --safe-margin: 10px;
+
+    --fg-col: #fafafa;
+    --bg-col: #171717;
+    --dn-col: #dc143c;
+    --en-col: #7cfc00;
+
+    --fg-col-t: #fafafa8a;
+    --bg-col-t: #1717178a;
+    --dn-col-t: #dc143c8a;
+    --en-col-t: #7cfc008a;
+
+    --fg-tint: #fafafa4a;
+    --bg-tint: #1717174a;
+    --dn-tint: #dc143c4a;
+    --en-tint: #7cfc004a;
+
+    touch-action: none;
+    scrollbar-width: none;
+    overflow: clip hidden;
+    overscroll-behavior: contain;
+}
+
+body {
+    background-image: url(/assets/background-dark.svg);
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --fg-col: #171717;
+        --bg-col: #fafafa;
+        --dn-col: #dc143c;
+        --en-col: #7cfc00;
+
+        --fg-col-t: #1717178a;
+        --bg-col-t: #fafafa8a;
+        --dn-col-t: #dc143c8a;
+        --en-col-t: #7cfc008a;
+
+        --fg-tint: #1717174a;
+        --bg-tint: #fafafa4a;
+        --dn-tint: #dc143c4a;
+        --en-tint: #7cfc004a;
+
+        touch-action: none;
+        scrollbar-width: none;
+    }
+
+    body {
+        background-image: url(/assets/background-light.svg);
+    }
+}
+
+body {
+    background-size: cover;
+    background-attachment: scroll;
+    display: grid;
+    padding: 5vmin;
+    overflow: clip auto;
+}
+
+:root,
+button,
+option,
+select {
+    height: auto;
+    font-family: "Tiny5", sans-serif;
+    color: var(--fg-col);
+    text-decoration: none;
+    text-wrap-mode: wrap;
+}
+
+code {
+    height: auto;
+    font-family: "Space Mono", monospace;
+    color: var(--bg-col);
+    background-color: var(--fg-col);
+    border: none;
+    border-radius: 0.5vmin;
+    padding: 0 1vmin;
+    text-decoration: none;
+    text-wrap-mode: wrap;
+}
+
+h1 {
+    font-size: 3rem;
+}
+
+p,
+b {
+    font-size: 1.2rem;
+}
+
+main {
+    overflow: auto;
+    gap: 5vw;
+    background-color: var(--bg-tint);
+    border-radius: 1vmin;
+    padding: 0.5vmin;
+    margin: 0;
+    backdrop-filter: blur(1rem);
+    -webkit-backdrop-filter: blur(1rem);
+}
+

@@ -176,6 +176,15 @@ main > nav {
     border: none;
     background-color: var(--fg-col);
     aspect-ratio: 1/1;
+    position: absolute;
+}
+
+#instance-frame {
+    min-width: calc(100vw * 23/24 - 30vmin);
+    min-height: calc(100vh - 25vmin);
+    max-width: calc(100vw * 23/24 - 30vmin);
+    max-height: calc(100vh - 25vmin);
+    border: none;
 }
 
 /*

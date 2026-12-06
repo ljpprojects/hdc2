@@ -1,12 +1,52 @@
 import { Multiverse } from "./multiverse";
-import { clearDrawnSteps, drawStepTree, TimeStep } from "./timestep";
+import { SharedMutable } from "./SharedMutable";
+import { Timeline } from "./timeline";
+import { clearDrawnSteps, countStepsLinear, drawStepTree, reduceStepTreeLinear, TimeStep } from "./timestep";
+import { swapToView, View } from "./view";
 
-export let multiverses: Multiverse[] = [];
-export let currentMultiverse = -1;
+export const PLACEHOLDER_NICKNAME = "<not given>";
 
-export let steps: TimeStep[] = [];
-
+export const hds = new SharedMutable<number>(0);
+export const nickname = new SharedMutable<string>(PLACEHOLDER_NICKNAME);
+export const multiverses = new SharedMutable<Multiverse[]>([]);
+export const steps = new SharedMutable<TimeStep[]>([]);
 export let testModeEnabled = false;
+
+export let currentMultiverse: Multiverse | null = null;
+export let currentTimestep: TimeStep | null = null;
+
+export const enterMultiverse = (mv: Multiverse) => {
+  currentMultiverse = mv;
+
+  // Switch to the timeline view
+  swapToView(View.GameTimelines);
+}
+
+export const enterTimestep = (ts: TimeStep) => {
+  currentTimestep = ts;
+
+  // Switch to the instance view
+  swapToView(View.GameInstance);
+}
+
+export const calcTlNetWorth = (tl: Timeline) => {
+  const l = countStepsLinear(tl.rootStep);
+
+  return reduceStepTreeLinear(tl.rootStep, (acc, step, i) => {
+    const d = l - i - 1;
+    const w = Math.pow(2, -d);
+    return acc + w * step.instanceSave.hdnw;
+  }, 0);
+}
+
+export const calcMvNetWorth = (mv: Multiverse) => {
+  let acc = 0;
+  for (const tl of mv.timelines) {
+    acc += calcTlNetWorth(tl);
+  }
+
+  return acc;
+}
 
 // @ts-ignore
 window.enableTestMode = () => {
@@ -23,91 +63,4 @@ window.toggleTestMode = () => {
   testModeEnabled = !testModeEnabled;
 }
 
-// Add two u72s (as 9-byte Uint8Arrays) into a u72 (new array)
-const u72AddLe = (b9Lhs: Uint8Array, b9Rhs: Uint8Array): Uint8Array => {
-  const result = new Uint8Array(9);
-  let carry = 0;
-
-  for (let i = 0; i < 9; i++) {
-    const sum = b9Lhs[i] + b9Rhs[i] + carry;
-    result[i] = sum & 0xff;
-    carry = sum >> 8;
-  }
-
-  return result;
-}
-
-/**
- * Take a number and convert it to a new u72 (as a 9-byte Uint8Array),
- * truncating fractional parts.
- * @param n The number
- */
-const numberToU72 = (n: number): Uint8Array => {
-  const result = new Uint8Array(9);
-  n = Math.trunc(n);
-
-  for (let i = 0; i < 9; i++) {
-    result[i] = n & 0xff;
-    n >>= 8;
-  }
-
-  return result;
-}
-
-// @ts-ignore
-window.populateDummySteps = (count: number, forkTemp: number) => {
-  clearDrawnSteps();
-
-  const root: TimeStep = steps[0] = {
-    next: null,
-    forkedTo: null,
-    creationTime: 0,
-    id: numberToU72(0).toBase64(),
-    instanceSave: {
-      encoded_save: "",
-      nickname: "<not given>",
-      net_worth: "0",
-    }
-  };
-
-  for (let i = 1, cs = root; i < count; i++) {
-    const id = Uint8Array.fromBase64(cs.id);
-
-    if (Math.random() <= forkTemp && i + 1 < count) {
-      cs.forkedTo = {
-        next: null,
-        forkedTo: null,
-        creationTime: 0,
-        id: u72AddLe(id, numberToU72(2)).toBase64(),
-        instanceSave: {
-          encoded_save: "",
-          nickname: "<not given>",
-          net_worth: "0",
-        }
-      };
-
-      if (Math.random() >= forkTemp) {
-        cs = cs.forkedTo;
-        continue;
-      };
-
-      i++;
-    }
-
-    cs.next = {
-      next: null,
-      forkedTo: null,
-      creationTime: 0,
-      id: u72AddLe(id, numberToU72(1)).toBase64(),
-      instanceSave: {
-        encoded_save: "",
-        nickname: "<not given>",
-        net_worth: "0",
-      }
-    };
-
-    cs = cs.next;
-  }
-
-  drawStepTree(root);
-}
+if (window.location.hostname === "localhost:8787") testModeEnabled = true;

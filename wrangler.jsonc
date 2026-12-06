@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "compatibility_date": "2025-11-17",
+  "compatibility_date": "2026-11-29",
   "main": "./worker/index.ts",
   "workers_dev": false,
   "send_metrics": false,
@@ -15,61 +15,64 @@
   },
   "env": {
     "local": {
-      "name": "hotdog-clicker",
+      "name": "hdc2",
       "vars": {
         "ENVIRONMENT": "dev:nightly",
       },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "hotdog-clicker-db",
-          "database_id": "323937b2-8bb1-4f6d-a7cd-fc1a9146acb1",
+          "database_name": "hdc2-db",
+          "database_id": "5312286c-5c36-4e9e-a102-70ee1cbe4ee2",
           "remote": false,
         },
       ],
       "kv_namespaces": [
         {
           "binding": "SESSIONS",
-          "id": "9db16a9b3e4d43719c1be95fad218fb0",
+          "id": "4ca954ddc6a54dc3ab71c0ef638ecdf9",
           "remote": false,
         },
       ],
     },
     "nightly": {
-      "name": "hotdog-clicker",
+      "name": "hdc2",
+      "ratelimits": [
+        {
+          "name": "UNAUTH_LIMIT",
+          "namespace_id": "6225",
+          "simple": {
+            "limit": 3,
+            "period": 10
+          }
+        },
+        {
+          "name": "AUTH_LIMIT",
+          "namespace_id": "8273",
+          "simple": {
+            "limit": 10,
+            "period": 10
+          }
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "prod:nightly",
       },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "hotdog-clicker-db",
-          "database_id": "323937b2-8bb1-4f6d-a7cd-fc1a9146acb1",
+          "database_name": "hdc2-db",
+          "database_id": "5312286c-5c36-4e9e-a102-70ee1cbe4ee2",
           "remote": true,
         },
       ],
       "kv_namespaces": [
         {
           "binding": "SESSIONS",
-          "id": "9db16a9b3e4d43719c1be95fad218fb0",
+          "id": "4ca954ddc6a54dc3ab71c0ef638ecdf9",
           "remote": true,
         },
       ],
-    },
-  },
-  "observability": {
-    "enabled": false,
-    "head_sampling_rate": 1,
-    "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "persist": true,
-      "invocation_logs": true,
-    },
-    "traces": {
-      "enabled": true,
-      "persist": true,
-      "head_sampling_rate": 1,
     },
   },
   "build": {
@@ -78,6 +81,8 @@
       "./site/ts",
       "./site/index.css",
       "./site/index.max.html",
+      "./site/privacy.css",
+      "./site/privacy.max.html",
       "./site/assets",
       "./worker/index.ts",
       "./shared",
@@ -88,19 +93,4 @@
       "./build-guard.sh",
     ],
   },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "hotdog-clicker-db",
-      "database_id": "323937b2-8bb1-4f6d-a7cd-fc1a9146acb1",
-      "remote": false,
-    },
-  ],
-  "kv_namespaces": [
-    {
-      "binding": "SESSIONS",
-      "id": "9db16a9b3e4d43719c1be95fad218fb0",
-      "remote": false,
-    },
-  ],
 }

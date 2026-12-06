@@ -18,3 +18,17 @@ export const timestepTemplate =
 
 export const timestepLineConnTemplate =
   document.getElementById("ts-line-con-template")! as HTMLTemplateElement;
+
+export const timelinesViewTemplate =
+  document.getElementById("timelines-view-template")! as HTMLTemplateElement;
+
+export const newMvActionButton = document.getElementById("new-mv")!;
+export const deleteMvActionButton = document.getElementById("delete-mv")!;
+export const mvEditNicknameActionButton = document.getElementById("mv-editnickname")!;
+export const multiverseEnterActionButton = document.getElementById("mv-enter")!;
+
+export const deleteTsActionButton = document.getElementById("delete-ts")!;
+export const forkTsActionButton = document.getElementById("fork-ts")!;
+export const isolateTlActionButton = document.getElementById("isolate-tl")!;
+export const tsEditNicknameActionButton = document.getElementById("ts-editnickname")!;
+export const timestepEnterActionButton = document.getElementById("ts-enter")!;

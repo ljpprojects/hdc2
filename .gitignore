@@ -1,17 +1,22 @@
-.DS_Store
-node_modules
+# macOS
 ._*
-.idea
-dist
-.wrangler
-package-lock.json
-site/index.html
-bun.lock
-.build
-*lock*
-better.py
-.dev
+.DS_Store
 
+# Build
+site/index.html
+site/privacy.html
+dist
+
+# Cloudflare
+.wrangler
 .env*
 .dev.env*
 .dev.vars*
+
+# Package managers
+node_modules
+package-lock.json
+bun.lock
+
+# IDE
+.idea

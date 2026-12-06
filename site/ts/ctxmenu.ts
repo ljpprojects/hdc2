@@ -1,10 +1,11 @@
-export class ContextMenu {
+export class ContextMenu<Ctx = void> {
   public readonly elements: HTMLElement[] = [];
   public readonly radius: number = 15; // In vmins
   public readonly menuId: string;
   private menuElement: HTMLMenuElement;
   private _isVisible = false;
   private positionTable;
+  protected currentCtx: Ctx | null = null;
 
   constructor(elements: HTMLElement[], menuId: string, radius: number = 10) {
     this.elements = elements;
@@ -45,7 +46,9 @@ export class ContextMenu {
    * @param cursor The point the cursor is located at
    * @param n How many context menu items to show, or 0 for all of them.
    */
-  public showMenu([cx, cy]: [number, number], n: number = -1) {
+  public showMenu([cx, cy]: [number, number], ctx: Ctx, n: number = -1) {
+    this.currentCtx = ctx;
+
     for (const [i, el] of this.elements.entries()) {
       if (n > 0 && i >= n) {
         console.log("Hiding el", i, n, n > 0, n > 0 && i >= n)
@@ -86,11 +89,15 @@ export class ContextMenu {
    * @param n How many context menu items to show, or 0 for all of them.
    * @returns New visibility status of the menu
    */
-  public toggleMenu([cx, cy]: [number, number], n: number = -1) {
+  public toggleMenu([cx, cy]: [number, number], ctx: Ctx, n: number = -1) {
     if (this._isVisible) this.hideMenu();
-    else this.showMenu([cx, cy], n);
+    else this.showMenu([cx, cy], ctx, n);
 
     return this._isVisible;
+  }
+
+  get ctx(): Ctx | null {
+    return this.currentCtx;
   }
 
   get isVisible(): boolean {
