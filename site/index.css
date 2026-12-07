@@ -126,7 +126,7 @@ main > nav {
     border-radius: 1vmin;
     padding: 0.5vmin;
     margin: 0;
-    height: 20vh;
+    height: 25vh;
     backdrop-filter: blur(1rem);
     -webkit-backdrop-filter: blur(1rem);
 }
