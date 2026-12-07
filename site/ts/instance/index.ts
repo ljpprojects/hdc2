@@ -2,7 +2,7 @@ import { ClientSentWorkerData, processMessage, ServerSentWorkerData } from "./me
 import { SharedMutable } from "../SharedMutable";
 import { currentTimestep } from "../state";
 
-export const instanceUrl = new SharedMutable("http://localhost:8888");
+export const instanceUrl = new SharedMutable("https://dev.hdc.ljpprojects.org");
 
 export const processResponse = (r: ServerSentWorkerData): ServerSentWorkerData => {
   r.isIframeResponse = true;
