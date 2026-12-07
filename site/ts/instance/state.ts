@@ -1,6 +1,7 @@
 import { processResponse } from ".";
-import { currentTimestep, nickname } from "../state";
+import { currentMultiverse, currentTimestep, nickname } from "../state";
 import { succeedStep } from "../stepview";
+import { updateDisplayedTlNw } from "../timeline";
 import { createSuccessorStep, forkStep, TimeStep } from "../timestep";
 import { swapToView, View } from "../view";
 import { ServerSentWorkerData } from "./message";
@@ -113,6 +114,7 @@ export const generateEncodedSave = (from: HDCSaveData): string => {
 
 export const doSave = (data: HDCSaveData) => {
   if (currentTimestep == null) throw "Current timestep must not be null";
+  if (currentMultiverse == null) throw "Current multiverse must not be null";
 
   // I will not guarantee that exiting the instance view won't ever clear
   // currentTimestep
@@ -129,10 +131,10 @@ export const doSave = (data: HDCSaveData) => {
   let nextStep: TimeStep;
   if (step.next != null) {
     // We need a non-linear continuation (a fork of the current step)
-    nextStep = forkStep(step, data);
+    nextStep = forkStep(step, data)[0];
   } else {
     // Linear continuation
-    nextStep = createSuccessorStep(step, data)
+    nextStep = createSuccessorStep(step, data);
   }
 
   const deltaSeconds = (nextStep.creationTime - step.creationTime) / 1000;
@@ -141,4 +143,6 @@ export const doSave = (data: HDCSaveData) => {
   nextStep.instanceSave.hdnw += earnedPassive;
 
   swapToView(View.GameTimelines);
+
+  updateDisplayedTlNw(currentMultiverse.timelines[nextStep.tlNo]);
 }

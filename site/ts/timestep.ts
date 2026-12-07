@@ -1,4 +1,6 @@
 import { HDCSaveData } from "./instance/state";
+import { steps } from "./state";
+import { createNewTimeline, Timeline } from "./timeline";
 
 // A timestep can be represented just as a save of an instance, with some other
 // metadata
@@ -108,6 +110,9 @@ export const createSuccessorStep = (
 
   s.next = n;
 
+  // Push new step to master list
+  steps.value.push(n);
+
   return n;
 }
 
@@ -117,14 +122,17 @@ let maxTlNo = 0;
  * Creates a new step which succeeds the last one via a non-linear continuation
  * (by setting s.forkedTo to the new step). This is only reliable if EVERY fork
  * created is produced by this function!!!
+ *
+ * Also creates a new timeline.
+ *
  * @param s The step to succeed
  * @param newSave The new save for the forked step
- * @returns The new step
+ * @returns The new step and the new timeline
  */
 export const forkStep = (
   s: TimeStep,
   newSave: HDCSaveData
-): TimeStep => {
+): [TimeStep, Timeline] => {
   const n: TimeStep = {
     id: ++lastStepId,
     creationTime: Date.now(),
@@ -137,5 +145,11 @@ export const forkStep = (
 
   s.forkedTo = n;
 
-  return n;
+  // Create the new timeline
+  const tl = createNewTimeline(n.tlNo, n);
+
+  // Push new step to master list
+  steps.value.push(n);
+
+  return [n, tl];
 }

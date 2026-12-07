@@ -29,14 +29,19 @@ export const enterTimestep = (ts: TimeStep) => {
   swapToView(View.GameInstance);
 }
 
-export const calcTlNetWorth = (tl: Timeline) => {
+export const calcTlNetWorth = (tl: Timeline): number => {
   const l = countStepsLinear(tl.rootStep);
 
-  return reduceStepTreeLinear(tl.rootStep, (acc, step, i) => {
-    const d = l - i - 1;
-    const w = Math.pow(2, -d);
-    return acc + w * step.instanceSave.hdnw;
-  }, 0);
+  return reduceStepTreeLinear<[number, TimeStep | null]>(
+    tl.rootStep,
+    ([acc, last], step, i) => {
+      const d = l - i - 1;
+      const w = Math.pow(2, -d);
+      const delta = step.instanceSave.hdnw - (last?.instanceSave?.hdnw ?? 0);
+      return [acc + w * delta, step];
+    },
+    [0, null]
+  )[0];
 }
 
 export const calcMvNetWorth = (mv: Multiverse) => {

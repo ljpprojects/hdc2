@@ -26,3 +26,8 @@ Titlescreen when loading the game allowing you to choose to upload a local save
 or start a new game
 
 (Will be expanded as more features arrive)
+
+## Minigames
+
+Particularly strategy-based minigames based off of multiverses, timelines, or
+timesteps

@@ -54,7 +54,13 @@ export const encodeSave = async (data: HDC2SaveData) => {
   return await res.bytes();
 }
 
-export const prepareSave = () => { }
+export const prepareSave = (): HDC2SaveData => ({
+  nickname: nickname.value,
+  netWorth: 0, // TODO: net worth calculations
+  hds: hds.value,
+  multiverses: multiverses.value,
+  steps: steps.value,
+})
 
 export const loadSaveData = (save: HDC2SaveData) => {
   hds.value = save.hds;

@@ -5,18 +5,18 @@
 
     --fg-col: #fafafa;
     --bg-col: #171717;
-    --dn-col: #dc143c;
-    --en-col: #7cfc00;
+    --dn-col: #14dcb5;
+    --en-col: #7d00fc;
 
     --fg-col-t: #fafafa8a;
     --bg-col-t: #1717178a;
-    --dn-col-t: #dc143c8a;
-    --en-col-t: #7cfc008a;
+    --dn-col-t: #14dcb58a;
+    --en-col-t: #7d00fc8a;
 
     --fg-tint: #fafafa4a;
     --bg-tint: #1717174a;
-    --dn-tint: #dc143c4a;
-    --en-tint: #7cfc004a;
+    --dn-tint: #14dcb54a;
+    --en-tint: #7d00fc4a;
 
     touch-action: none;
     scrollbar-width: none;
@@ -32,18 +32,12 @@ body {
     :root {
         --fg-col: #171717;
         --bg-col: #fafafa;
-        --dn-col: #dc143c;
-        --en-col: #7cfc00;
 
         --fg-col-t: #1717178a;
         --bg-col-t: #fafafa8a;
-        --dn-col-t: #dc143c8a;
-        --en-col-t: #7cfc008a;
 
         --fg-tint: #1717174a;
         --bg-tint: #fafafa4a;
-        --dn-tint: #dc143c4a;
-        --en-tint: #7cfc004a;
 
         touch-action: none;
         scrollbar-width: none;
@@ -187,9 +181,11 @@ main > nav {
     border: none;
 }
 
-/*
-#view[data-showing="default"] {}
-*/
+.tl-info-container {
+    position: absolute;
+    max-width: 10vmin;
+    max-height: 10vmin;
+}
 
 .menuitem {
     list-style: none;

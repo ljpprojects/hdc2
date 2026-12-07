@@ -2,6 +2,7 @@ import { ContextMenu } from "./ctxmenu";
 import { deleteTsActionButton, forkTsActionButton, isolateTlActionButton, timelinesViewTemplate, timestepEnterActionButton, timestepLineConnTemplate, timestepTemplate, tsEditNicknameActionButton, viewArea } from "./elements";
 import { ChunkedPannable } from "./pannable";
 import { currentMultiverse, enterTimestep, formatter } from "./state";
+import { createTlDisplayElement } from "./timeline";
 import { stepContDisplay, stepForkDisplay, TimeStep, timeStepDisplay } from "./timestep";
 import { vminToPx } from "./view";
 
@@ -95,7 +96,7 @@ const hstep = 7.2;
 
 const sampleColourStr = (tlNo: number) => {
     const col = {
-        h: (348 + hstep * tlNo) % 360,
+        h: (168 + hstep * tlNo) % 360,
         s: 5/6,
         l: 8/17,
     };
@@ -131,63 +132,97 @@ const attachForkElListeners = (from: TimeStep, to: TimeStep, el: HTMLElement) =>
 };
 
 const drawStep = (step: TimeStep, succeeded: boolean = false) => {
-    const content = timestepTemplate.content.cloneNode(true) as DocumentFragment;
-    const stepEl = content.querySelector<HTMLElement>(".timestep")!;
+  if (currentMultiverse == null) throw "Current multiverse must not be null";
 
-    const x = step.tlNo * (vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN));
-    const colStr = sampleColourStr(step.tlNo);
+  const content = timestepTemplate.content.cloneNode(true) as DocumentFragment;
+  const stepEl = content.querySelector<HTMLElement>(".timestep")!;
 
-    stepEl.style.left = `${x}px`;
-    stepEl.style.top = `${currentY}px`;
-    stepEl.style.backgroundColor = colStr;
-    stepEl.title = `${timeStepDisplay(step)} - ${formatter.value.format(step.instanceSave.hdnw)} hdnw`;
-    stepEl.id = `timeline-${step.id}`;
+  const x = step.tlNo * (vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN));
+  const colStr = sampleColourStr(step.tlNo);
 
-    stepInfoMap.set(step.id, { pos: [x, currentY], tlNo: step.tlNo });
-    timestepPan.insertElement(stepEl, [x, currentY]);
+  stepEl.style.left = `${x}px`;
+  stepEl.style.top = `${currentY}px`;
+  stepEl.style.backgroundColor = colStr;
+  stepEl.title = `${timeStepDisplay(step)} - ${formatter.value.format(step.instanceSave.hdnw)} hdnw`;
+  stepEl.id = `timeline-${step.id}`;
 
-    currentY += vminToPx(STEP_SIZE_VMIN);
+  stepInfoMap.set(step.id, { pos: [x, currentY], tlNo: step.tlNo });
+  timestepPan.insertElement(stepEl, [x, currentY]);
 
-    const connContent =
-        timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+  currentY += vminToPx(STEP_SIZE_VMIN);
 
-    const connEl = connContent.querySelector<HTMLElement>(".ts-line-con")!;
+  // If step ID is 0 we need information about the 0th timeline
+  if (step.id === 0) {
+    const tlInfoEl = createTlDisplayElement(
+      currentMultiverse.timelines[step.tlNo]
+    );
 
-    const connX = x + vminToPx(STEP_SIZE_VMIN) / 2
-        - vminToPx(CONN_WIDTH_VMIN) / 2;
+    // Quickly add the info element to the DOM so the below rectangle is
+    // accurate (at opacity: 0)
 
-    connEl.style.left = `${connX}px`;
-    connEl.style.top = `${currentY}px`;
-    connEl.style.backgroundColor = colStr;
-    if (succeeded) {
-      connEl.title = stepContDisplay(step, step.next!);
-    } else {
-      connEl.title = `${timeStepDisplay(step)} -> TIMELINE ${step.tlNo} END`;
-    }
+    tlInfoEl.style.opacity = "0";
+    tsScrollContainer!.appendChild(tlInfoEl);
 
-    timestepPan.insertElement(connEl, [connX, currentY]);
+    const infoRect = tlInfoEl.getBoundingClientRect();
 
-    currentY += vminToPx(CONN_HEIGHT_VMIN);
+    tsScrollContainer!.removeChild(tlInfoEl);
+    tlInfoEl.style.opacity = "1";
 
-    if (!succeeded) {
-        const conn2Content =
-            timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+    const infoY = currentY
+      - 2 * vminToPx(STEP_SIZE_VMIN)
+      - (vminToPx(STEP_SIZE_VMIN) - infoRect.height) / 2;
 
-        const conn2El = conn2Content.querySelector<HTMLElement>(".ts-line-con")!;
+    const infoX = x + (vminToPx(STEP_SIZE_VMIN) - infoRect.width) / 2;
 
-        conn2El.style.width = `${vminToPx(STEP_SIZE_VMIN)}px`;
-        conn2El.style.height = `${vminToPx(CONN_WIDTH_VMIN)}px`;
-        conn2El.style.left = `${x}px`;
-        conn2El.style.top = `${currentY}px`;
-        conn2El.style.backgroundColor = colStr;
-        conn2El.id = `tl-${step.tlNo}-end`;
-        conn2El.title = `TIMELINE ${step.tlNo} END`;
+    console.warn("infoRect.width", infoRect.width);
+    console.warn("subtraction", vminToPx(STEP_SIZE_VMIN) - infoRect.width);
 
-        timestepPan.insertElement(conn2El, [x, currentY]);
-    }
+    tlInfoEl.style.left = `${infoX}px`;
+    tlInfoEl.style.top = `${infoY}px`;
 
-    attachStepElListeners(step, stepEl);
-    attachConnElListeners(step, connEl);
+    timestepPan.insertElement(tlInfoEl, [infoX, infoY]);
+  }
+
+  const connContent =
+    timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+
+  const connEl = connContent.querySelector<HTMLElement>(".ts-line-con")!;
+
+  const connX = x + vminToPx(STEP_SIZE_VMIN) / 2
+    - vminToPx(CONN_WIDTH_VMIN) / 2;
+
+  connEl.style.left = `${connX}px`;
+  connEl.style.top = `${currentY}px`;
+  connEl.style.backgroundColor = colStr;
+  if (succeeded) {
+    connEl.title = stepContDisplay(step, step.next!);
+  } else {
+    connEl.title = `${timeStepDisplay(step)} -> TIMELINE ${step.tlNo} END`;
+  }
+
+  timestepPan.insertElement(connEl, [connX, currentY]);
+
+  currentY += vminToPx(CONN_HEIGHT_VMIN);
+
+  if (!succeeded) {
+    const conn2Content =
+      timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+
+    const conn2El = conn2Content.querySelector<HTMLElement>(".ts-line-con")!;
+
+    conn2El.style.width = `${vminToPx(STEP_SIZE_VMIN)}px`;
+    conn2El.style.height = `${vminToPx(CONN_WIDTH_VMIN)}px`;
+    conn2El.style.left = `${x}px`;
+    conn2El.style.top = `${currentY}px`;
+    conn2El.style.backgroundColor = colStr;
+    conn2El.id = `tl-${step.tlNo}-end`;
+    conn2El.title = `TIMELINE ${step.tlNo} END`;
+
+    timestepPan.insertElement(conn2El, [x, currentY]);
+  }
+
+  attachStepElListeners(step, stepEl);
+  attachConnElListeners(step, connEl);
 };
 
 export const succeedStep = (step: TimeStep, successor: TimeStep) => {
@@ -209,57 +244,88 @@ export const succeedStep = (step: TimeStep, successor: TimeStep) => {
 
 // TODO: Indicate timelines above root step of each timeline
 const drawFork = (
-    forked: TimeStep,
-    from: TimeStep,
-    succeeded: boolean = false
+  forked: TimeStep,
+  from: TimeStep,
+  succeeded: boolean = false
 ) => {
-    const lastX = from.tlNo * (vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN));
-    const x = forked.tlNo * (vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN));
+  if (currentMultiverse == null) throw "Current multiverse must not be null";
 
-    const colStr = sampleColourStr(forked.tlNo);
-    const lastColStr = sampleColourStr(from.tlNo);
+  const lastX = from.tlNo * (vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN));
+  const x = forked.tlNo * (vminToPx(STEP_SIZE_VMIN) + vminToPx(TIMELINE_PAD_VMIN));
 
-    // Draw connector from old x pos to current x pos
+  const colStr = sampleColourStr(forked.tlNo);
+  const lastColStr = sampleColourStr(from.tlNo);
 
-    const connY = currentY - vminToPx(CONN_HEIGHT_VMIN) / 2
-        - vminToPx(CONN_WIDTH_VMIN) / 2;
+  // Draw connector from old x pos to current x pos
 
-    const connX = lastX + vminToPx(STEP_SIZE_VMIN) / 2
-        + vminToPx(CONN_WIDTH_VMIN) / 2;
+  const connY = currentY - vminToPx(CONN_HEIGHT_VMIN) / 2
+    - vminToPx(CONN_WIDTH_VMIN) / 2;
 
-    const conn1Content =
-        timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+  const connX = lastX + vminToPx(STEP_SIZE_VMIN) / 2
+    + vminToPx(CONN_WIDTH_VMIN) / 2;
 
-    const conn1El = conn1Content.querySelector<HTMLElement>(".ts-line-con")!;
+  const conn1Content =
+    timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
 
-    conn1El.style.height = `${vminToPx(CONN_WIDTH_VMIN)}px`;
-    conn1El.style.width = `${x - lastX}px`;
-    conn1El.style.left = `${connX}px`;
-    conn1El.style.top = `${connY}px`;
-    conn1El.style.background = `linear-gradient(to right, ${lastColStr}, ${colStr})`;
-    conn1El.title = stepForkDisplay(from, forked);
+  const conn1El = conn1Content.querySelector<HTMLElement>(".ts-line-con")!;
 
-    const conn2Content =
-        timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
+  conn1El.style.height = `${vminToPx(CONN_WIDTH_VMIN)}px`;
+  conn1El.style.width = `${x - lastX}px`;
+  conn1El.style.left = `${connX}px`;
+  conn1El.style.top = `${connY}px`;
+  conn1El.style.background = `linear-gradient(to right, ${lastColStr}, ${colStr})`;
+  conn1El.title = stepForkDisplay(from, forked);
 
-    const conn2El = conn2Content.querySelector<HTMLElement>(".ts-line-con")!;
+  const conn2Content =
+    timestepLineConnTemplate.content.cloneNode(true) as DocumentFragment;
 
-    const conn2X = x + vminToPx(STEP_SIZE_VMIN) / 2
-        - vminToPx(CONN_WIDTH_VMIN) / 2;
+  const conn2El = conn2Content.querySelector<HTMLElement>(".ts-line-con")!;
 
-    conn2El.style.left = `${conn2X}px`;
-    conn2El.style.top = `${connY}px`;
-    conn2El.style.backgroundColor = colStr;
-    conn2El.title = stepForkDisplay(forked, from);
+  const conn2X = x + vminToPx(STEP_SIZE_VMIN) / 2
+    - vminToPx(CONN_WIDTH_VMIN) / 2;
 
-    // Pollute that DOM baby!!!!
-    timestepPan.insertElement(conn1El, [connX, connY]);
-    timestepPan.insertElement(conn2El, [conn2X, connY]);
+  conn2El.style.left = `${conn2X}px`;
+  conn2El.style.top = `${connY}px`;
+  conn2El.style.backgroundColor = colStr;
+  conn2El.title = stepForkDisplay(forked, from);
 
-    attachForkElListeners(from, forked, conn1El);
-    attachForkElListeners(from, forked, conn2El);
+  // Pollute that DOM baby!!!!
+  timestepPan.insertElement(conn1El, [connX, connY]);
+  timestepPan.insertElement(conn2El, [conn2X, connY]);
 
-    drawStep(forked, succeeded);
+  attachForkElListeners(from, forked, conn1El);
+  attachForkElListeners(from, forked, conn2El);
+
+  const tlInfoEl = createTlDisplayElement(
+    currentMultiverse.timelines[forked.tlNo]
+  );
+
+  // Quickly add the info element to the DOM so the below rectangle is
+  // accurate (at opacity: 0)
+
+  tlInfoEl.style.opacity = "0";
+  tsScrollContainer!.appendChild(tlInfoEl);
+
+  const infoRect = tlInfoEl.getBoundingClientRect();
+
+  tsScrollContainer!.removeChild(tlInfoEl);
+  tlInfoEl.style.opacity = "1";
+
+  const infoY = currentY
+    - 2 * vminToPx(STEP_SIZE_VMIN)
+    - (vminToPx(STEP_SIZE_VMIN) - infoRect.height) / 2;
+
+  const infoX = x + (vminToPx(STEP_SIZE_VMIN) - infoRect.width) / 2;
+
+  console.warn("infoRect.width", infoRect.width);
+  console.warn("subtraction", vminToPx(STEP_SIZE_VMIN) - infoRect.width);
+
+  tlInfoEl.style.left = `${infoX}px`;
+  tlInfoEl.style.top = `${infoY}px`;
+
+  timestepPan.insertElement(tlInfoEl, [infoX, infoY]);
+
+  drawStep(forked, succeeded);
 };
 
 export const drawStepTree = (root: TimeStep) => {
