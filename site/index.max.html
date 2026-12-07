@@ -39,21 +39,24 @@
         </nav>
 
         <section id="view" data-showing="help">
-            <h1 style="text-align: center">Welcome to Hot Dog Clicker 2: Electric Boogaloo!</h1>
+            <h1 style="text-align: center">Welcome to Hot Dog Clicker 2!</h1>
 
             <p>
                 This is the proof of concept for the sequel to the original Hot
-                Dog Clicker game. You can change the view you are in on the
-                left sidebar. Currently there is very little functionality.
+                Dog Clicker game. There is very limited functionality currently.
                 <br />
-                You cannot switch back to this view, why would you want to? Once
-                I finish the main menu there might be a help button to view this
-                again, but for now there isn't.
+                You cannot save, so reloading will lose all your progress. There
+                are also no progression bounds (i.e. forks and new multiverses
+                are free, they shouldn't be).
+                <br />
+                It may also be slow, I haven't tested it for performance on
+                other devices, and I haven't tried to make it particularly
+                performant either (in fact, quite the opposite)
             </p>
 
             <div style="display: flex; gap: 1vw; align-items: center;">
                 <img src="/assets/stats.svg" width="50" draggable="false" alt="Stats" aria-hidden />
-                Stats view
+                Stats view (does not work)
             </div>
 
             <br />
@@ -67,14 +70,14 @@
 
             <div style="display: flex; gap: 1vw; align-items: center">
                 <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
-                Main Menu (this does not work)
+                Main Menu (not implemented)
             </div>
 
             <br />
 
             <div style="display: flex; gap: 1vw; align-items: center">
                 <img src="/assets/help.svg" width="50" draggable="false" alt="Help" aria-hidden />
-                Help (that's this view)
+                Help (that's this view, you can't switch back to it currently)
             </div>
 
             <br />
@@ -90,7 +93,8 @@
             <noscript>
                 <p>
                     Also, you need JS enabled to play this game, it heavily
-                    relies on it!
+                    relies on it, you won't even be able to leave this view
+                    without enabling it!
                 </p>
             </noscript>
         </section>
