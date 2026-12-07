@@ -72,7 +72,7 @@ export const switchToTimestepsView = (rootestRoot: TimeStep) => {
 
   currentY = 0;
   drawStepTree(rootestRoot);
-  timestepPan.pan = [0, 0];
+  timestepPan.pan = [timestepPan.chunkWidth / 6, timestepPan.chunkHeight / 6];
 }
 
 export const exitTimestepsView = () => {

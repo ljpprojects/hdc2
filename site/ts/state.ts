@@ -35,8 +35,10 @@ export const calcTlNetWorth = (tl: Timeline): number => {
   return reduceStepTreeLinear<[number, TimeStep | null]>(
     tl.rootStep,
     ([acc, last], step, i) => {
+      const d = l - i - 1;
+      const w = Math.pow(2, 0.5 - d);
       const delta = step.instanceSave.hdnw - (last?.instanceSave?.hdnw ?? 0);
-      return [acc + delta, step];
+      return [acc + w * delta, step];
     },
     [0, null]
   )[0];
