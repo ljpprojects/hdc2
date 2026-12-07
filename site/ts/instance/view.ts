@@ -17,7 +17,7 @@ export const switchToInstanceView = () => {
     const frame = view.querySelector<HTMLIFrameElement>("#instance-frame")!;
     frame.src = instanceUrl.value;
 
-    viewArea.replaceChildren(view);
+    viewArea.replaceChildren(...view.children);
 }
 
 export const exitInstanceView = () => {
