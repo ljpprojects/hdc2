@@ -18,11 +18,6 @@ function buildcsshtml {
     for f in site/*.max.html; do
         bun run html-minifier "$f" --collapse-whitespace -o "${f/%.max.html/.html}";
     done
-
-    bun ./node_modules/clean-css-cli/bin/cleancss -O3 -b site/index.css -o site/dist;
-    bun ./node_modules/html-minifier/cli.js site/index.max.html --collapse-whitespace -o site/index.html;
-    bun ./node_modules/clean-css-cli/bin/cleancss -O3 -b site/privacy.css -o site/dist;
-    bun ./node_modules/html-minifier/cli.js site/privacy.max.html --collapse-whitespace -o site/privacy.html;
 }
 
 buildts

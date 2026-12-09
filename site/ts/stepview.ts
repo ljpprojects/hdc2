@@ -1,5 +1,6 @@
 import { ContextMenu } from "./ctxmenu";
 import { deleteTsActionButton, forkTsActionButton, isolateTlActionButton, timelinesViewTemplate, timestepEnterActionButton, timestepLineConnTemplate, timestepTemplate, tsEditNicknameActionButton, viewArea } from "./elements";
+import { LineFeed } from "./linefeed";
 import { ChunkedPannable } from "./pannable";
 import { currentMultiverse, enterTimestep, formatter } from "./state";
 import { createTlDisplayElement } from "./timeline";
@@ -371,3 +372,5 @@ export const clearDrawnSteps = () => {
     tsScrollContainer?.replaceChildren();
     currentY = 0;
 }
+
+// export let timelinesFeed = new LineFeed([]);

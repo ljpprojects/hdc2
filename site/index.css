@@ -183,8 +183,30 @@ main > nav {
 
 .tl-info-container {
     position: absolute;
-    max-width: 10vmin;
-    max-height: 10vmin;
+    max-width: 15vmin;
+    height: 10vmin;
+}
+
+.tl-info-container b,
+.tl-info-container p {
+    font-size: 1.5vmin;
+}
+
+#quick-stats-lines {
+    line-height: 1;
+}
+
+#view[data-showing="menu"] {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+.rowed {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 20vw;
 }
 
 .menuitem {

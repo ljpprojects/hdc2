@@ -38,73 +38,25 @@
             </button>
         </nav>
 
-        <section id="view" data-showing="help">
-            <h1 style="text-align: center">Welcome to Hot Dog Clicker 2!</h1>
-
-            <p>
-                This is the proof of concept for the sequel to the original Hot
-                Dog Clicker game. There is very limited functionality currently.
-                <br />
-                You cannot save, so reloading will lose all your progress. There
-                are also no progression bounds (i.e. forks and new multiverses
-                are free, they shouldn't be).
-                <br />
-                It may also be slow, I haven't tested it for performance on
-                other devices, and I haven't tried to make it particularly
-                performant either (in fact, quite the opposite)
-            </p>
-
-            <div style="display: flex; gap: 1vw; align-items: center;">
-                <img src="/assets/stats.svg" width="50" draggable="false" alt="Stats" aria-hidden />
-                Stats view (does not work)
+        <section id="view" data-showing="menu">
+            <h2>Menu</h2>
+            <div class="rowed">
+                <button title="Load (Local)" id="local-load" data-click-sound data-hover-sound aria-label="Load (Local)">
+                    <!-- TODO: unique icons for local/cloud save -->
+                    <img src="/assets/save.svg" width="50" draggable="false" alt="Load (Local)" aria-hidden />
+                </button>
+                <p>Load (Local)</p>
             </div>
-
-            <br />
-
-            <div style="display: flex; gap: 1vw; align-items: center">
-                <img src="/assets/game.svg" width="50" draggable="false" alt="Game" aria-hidden />
-                Game view
+            <div class="rowed" title="If you have an account, do this before loading from cloud">
+                <button title="Login" id="login" data-click-sound data-hover-sound aria-label="Login">
+                    <img src="/assets/get-ident.svg" width="50" draggable="false" alt="Login" aria-hidden />
+                </button>
+                <p>Login</p>
             </div>
-
-            <br />
-
-            <div style="display: flex; gap: 1vw; align-items: center">
-                <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
-                Main Menu (not implemented)
-            </div>
-
-            <br />
-
-            <div style="display: flex; gap: 1vw; align-items: center">
-                <img src="/assets/help.svg" width="50" draggable="false" alt="Help" aria-hidden />
-                Help (that's this view, you can't switch back to it currently)
-            </div>
-
-            <br />
-
-            <p>
-                Every button has a title which says what it does, hover over it
-                to see it.
-            </p>
-
-            <p>
-                A timeline's net worth is based off of the difference in net worth
-                between each step. The differences are added together, but the
-                newer timesteps make much more of a difference (and older timesteps
-                matter much less). If you lose net worth between one step and the
-                next, the timeline's net worth will be decreased.
-            </p>
-
-            <img style="width: 10vmin" src="https://ljpprojects.org/assets/neologo.svg" />
-            <p>Created by ljpprojects</p>
-
-            <noscript>
-                <p>
-                    Also, you need JS enabled to play this game, it heavily
-                    relies on it, you won't even be able to leave this view
-                    without enabling it!
-                </p>
-            </noscript>
+            <button title="Load (Cloud)" id="local-cloud" data-click-sound data-hover-sound aria-label="Load (Cloud)">
+                <!-- TODO: unique icons for local/cloud save -->
+                <img src="/assets/save.svg" width="50" draggable="false" alt="Load (Cloud)" aria-hidden />
+            </button>
         </section>
     </main>
 
@@ -122,7 +74,12 @@
 
     <template id="timelines-view-template">
         <section id="quick-stats">
-            <p>Hot dogs: <span id="hds">0</span></p>
+            <p><span id="hds">0</span> hds</p>
+            <section id="quick-stats-lines">
+                <span id="quick-stats-line1">TEST LINE 1</span>
+                <br />
+                <span id="quick-stats-line2">TEST LINE 2</span>
+            </section>
         </section>
         <!-- Pannable/zoomable area where we draw the user's timelines -->
         <section id="timelines-area">
@@ -140,27 +97,30 @@
     </template>
 
     <template id="help-view-template">
-        <h1 style="text-align: center">Welcome to Hot Dog Clicker 2: Electric Boogaloo!</h1>
+        <h1 style="text-align: center">Welcome to Hot Dog Clicker 2!</h1>
 
         <p>
             This is the proof of concept for the sequel to the original Hot
-            Dog Clicker game. You can change the view you are in on the
-            left sidebar. Currently there is very little functionality.
+            Dog Clicker game. There is very limited functionality currently.
             <br />
-            You cannot switch back to this view, why would you want to? Once
-            I finish the main menu there might be a help button to view this
-            again, but for now there isn't.
+            You cannot save, so reloading will lose all your progress. There
+            are also no progression bounds (i.e. forks and new multiverses
+            are free, they shouldn't be).
+            <br />
+            It may also be slow, I haven't tested it for performance on
+            other devices, and I haven't tried to make it particularly
+            performant either (in fact, quite the opposite)
         </p>
 
         <div style="display: flex; gap: 1vw; align-items: center;">
-            <img src="/assets/stats.svg" width="50" draggable="false" alt="Menu" aria-hidden />
-            Stats view
+            <img src="/assets/stats.svg" width="50" draggable="false" alt="Stats" aria-hidden />
+            Stats view (does not work)
         </div>
 
         <br />
 
         <div style="display: flex; gap: 1vw; align-items: center">
-            <img src="/assets/game.svg" width="50" draggable="false" alt="Menu" aria-hidden />
+            <img src="/assets/game.svg" width="50" draggable="false" alt="Game" aria-hidden />
             Game view
         </div>
 
@@ -168,7 +128,14 @@
 
         <div style="display: flex; gap: 1vw; align-items: center">
             <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
-            Main Menu (this does not work)
+            Main Menu (not implemented)
+        </div>
+
+        <br />
+
+        <div style="display: flex; gap: 1vw; align-items: center">
+            <img src="/assets/help.svg" width="50" draggable="false" alt="Help" aria-hidden />
+            Help (that's this view, you can't switch back to it currently)
         </div>
 
         <br />
@@ -186,10 +153,14 @@
             next, the timeline's net worth will be decreased.
         </p>
 
+        <img style="width: 10vmin" src="https://ljpprojects.org/assets/neologo.svg" />
+        <p>Created by ljpprojects</p>
+
         <noscript>
             <p>
                 Also, you need JS enabled to play this game, it heavily
-                relies on it!
+                relies on it, you won't even be able to leave this view
+                without enabling it!
             </p>
         </noscript>
     </template>
