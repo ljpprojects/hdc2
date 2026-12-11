@@ -202,7 +202,28 @@ export const loadLocalSave = async (bytes: Uint8Array): Promise<boolean> => {
   return true;
 };
 
-export const loadLocal = () => { };
+export const loadLocalSave = async (bytes: Uint8Array): Promise<boolean> => {
+  const header = headerFromBytes(bytes);
+  if (header == null) return false; // Invalid save
+
+  const saveBytes = bytes.slice(
+    header.headerLen,
+    header.headerLen + header.saveLen
+  );
+
+  const checksum = new Uint8Array(await crypto.subtle.digest({
+    name: "SHA-256"
+  }, saveBytes));
+
+  // Validate checksum
+  if (header.checksum.some((x, i) => x !== checksum[i])) return false;
+
+  const save = await decodeLocalSave(saveBytes);
+
+  loadSaveData(save);
+
+  return true;
+};
 
 // Placeholder fn, just populates default save for now
 export const load = async () => {

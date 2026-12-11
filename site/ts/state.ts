@@ -4,12 +4,6 @@ import { Timeline } from "./timeline";
 import { countStepsLinear, reduceStepTreeLinear, TimeStep } from "./timestep";
 import { swapToView, View } from "./view";
 
-export const IS_LITTLE_ENDIAN = (() => {
-  const buffer = new ArrayBuffer(2);
-  new DataView(buffer).setUint16(0, 0xFFAA, true); // Write the bytes [0xAA, 0xFF]
-  return new Uint16Array(buffer)[0] === 0xFFAA; // If identical then little endian
-})();
-
 export const PLACEHOLDER_NICKNAME = "<not given>";
 
 export const hds = new SharedMutable<number>(0);
