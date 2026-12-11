@@ -3,7 +3,7 @@ import { deleteMvActionButton, multiversesViewTemplate, multiverseTemplate, mvEd
 import { Pannable } from "./pannable";
 import { DEFAULT_TIMELINE } from "./save";
 import { SharedMutable } from "./SharedMutable";
-import { enterMultiverse, multiverses } from "./state";
+import { calcMvNetWorth, enterMultiverse, formatter, multiverses } from "./state";
 import { Timeline } from "./timeline";
 import { countStepsNonLinear } from "./timestep";
 import { vminToPx } from "./view";
@@ -175,7 +175,7 @@ export const drawMultiverses = () => {
     const angle = (lastAngle + ANGLE_INCREMENT) % 360;
     const el = drawMultiverse(mv, radiusPx, angle);
     lastAngle = angle;
-    el.title = mv.name;
+    el.title = `${mv.name} - ${formatter.value.format(calcMvNetWorth(mv))} hdnw`;
   }
 }
 
@@ -207,26 +207,26 @@ newMvActionButton.addEventListener("click", () => createMultiverse());
 export let multiversePan: Pannable;
 
 export const switchToMultiverseView = () => {
-  if (savedView != null) {
-    viewArea.replaceChildren(...savedView.childNodes);
-    multiverseScrollContainer = viewArea.querySelector("#mv-scroll-container")!;
+  //if (savedView != null) {
+  //  viewArea.replaceChildren(...savedView.childNodes);
+  //  multiverseScrollContainer = viewArea.querySelector("#mv-scroll-container")!;
 
-    for (const mv of multiverses.value) {
-      const el = viewArea.querySelector<HTMLElement>(`#multiverse-${mv.id}`)!;
+  //  for (const mv of multiverses.value) {
+  //    const el = viewArea.querySelector<HTMLElement>(`#multiverse-${mv.id}`)!;
 
-      // Cloning the nodes does not clone event listeners, so we need to add
-      // them back
-      attachMvElListeners(mv, el);
-    }
+  //    // Cloning the nodes does not clone event listeners, so we need to add
+  //    // them back
+  //    attachMvElListeners(mv, el);
+  //  }
 
-    scanArea();
+  //  scanArea();
 
-    multiversePan = new Pannable(multiverseScrollContainer, {
-      interact: multiverseArea!,
-    });
+  //  multiversePan = new Pannable(multiverseScrollContainer, {
+  //    interact: multiverseArea!,
+  //  });
 
-    return;
-  }
+  //  return;
+  //}
 
   const view = multiversesViewTemplate.content.cloneNode(true) as ParentNode;
 
