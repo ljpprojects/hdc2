@@ -1,6 +1,7 @@
 // A timeline is a collection of sequenced timesteps
 
 import { timelineInfoTemplate } from "./elements";
+import { SharedMutable } from "./SharedMutable";
 import { calcTlNetWorth, currentMultiverse, formatter } from "./state";
 import { STEP_SIZE_VMIN } from "./stepview";
 import { TimeStep } from "./timestep";
@@ -15,13 +16,13 @@ export const displayTimeline = (tl: Timeline): string => tl.name != null
   ? tl.name
   : `Timeline ${tl.id}`;
 
-let lastTimelineId = 0;
+export const maxTimelineId = new SharedMutable(0);
 
-export const createNewTimeline = (tlNo: number, root: TimeStep): Timeline => {
+export const createNewTimeline = (root: TimeStep): Timeline => {
   if (currentMultiverse == null) throw "Current multiverse must not be null";
 
   const tl: Timeline = {
-    id: ++lastTimelineId,
+    id: ++maxTimelineId.value,
     name: null,
     rootStep: root,
   };
@@ -31,7 +32,7 @@ export const createNewTimeline = (tlNo: number, root: TimeStep): Timeline => {
   // huGh russell zyla
 
   // Apparently this won't mess up .length so it is fine in my books
-  currentMultiverse.timelines[tlNo] = tl;
+  currentMultiverse.timelines[tl.id] = tl;
 
   return tl;
 }

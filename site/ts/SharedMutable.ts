@@ -1,3 +1,8 @@
+/**
+ * The idea of the SharedMutable class is to A) allow for shared mutability of
+ * state across modules, and B) make shared mutability an easy to find pattern
+ * (you can search for all uses of the constructor of this class)
+ */
 export class SharedMutable<T> {
   private instance: T
 

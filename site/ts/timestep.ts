@@ -1,6 +1,7 @@
 import { HDCSaveData } from "./instance/state";
+import { SharedMutable } from "./SharedMutable";
 import { steps } from "./state";
-import { createNewTimeline, Timeline } from "./timeline";
+import { createNewTimeline, maxTimelineId, Timeline } from "./timeline";
 
 // A timestep can be represented just as a save of an instance, with some other
 // metadata
@@ -85,7 +86,7 @@ export const countStepsLinear = (root: TimeStep): number =>
 export const countStepsNonLinear = (root: TimeStep | null): number =>
     root == null ? 0 : reduceStepTreeNonLinear(root, (acc) => acc + 1, 0);
 
-let lastStepId = 0;
+export const maxStepId = new SharedMutable(0);
 
 /**
  * Creates a new step which succeeds the last one via a linear continuation (by
@@ -99,7 +100,7 @@ export const createSuccessorStep = (
   newSave: HDCSaveData
 ): TimeStep => {
   const n: TimeStep = {
-    id: ++lastStepId,
+    id: ++maxStepId.value,
     creationTime: Date.now(),
     name: null,
     next: null,
@@ -115,8 +116,6 @@ export const createSuccessorStep = (
 
   return n;
 }
-
-let maxTlNo = 0;
 
 /**
  * Creates a new step which succeeds the last one via a non-linear continuation
@@ -134,19 +133,20 @@ export const forkStep = (
   newSave: HDCSaveData
 ): [TimeStep, Timeline] => {
   const n: TimeStep = {
-    id: ++lastStepId,
+    id: ++maxStepId.value,
     creationTime: Date.now(),
     name: null,
     next: null,
     forkedTo: null,
     instanceSave: newSave,
-    tlNo: ++maxTlNo,
+    tlNo: 0,
   };
 
-  s.forkedTo = n;
-
   // Create the new timeline
-  const tl = createNewTimeline(n.tlNo, n);
+  const tl = createNewTimeline(n);
+
+  s.forkedTo = n;
+  n.tlNo = tl.id;
 
   // Push new step to master list
   steps.value.push(n);

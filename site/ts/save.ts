@@ -1,10 +1,10 @@
 import { ClientUserSaveActionData } from "../../shared/types";
 import { localLoadFileInput, localLoadMenu } from "./elements";
 import { DEFAULT_SAVE_DATA as DEFAULT_INSTANCE_SAVE } from "./instance/state";
-import { Multiverse } from "./multiverse";
+import { maxMultiverseId, Multiverse } from "./multiverse";
 import { hds, multiverses, nickname, PLACEHOLDER_NICKNAME, steps } from "./state";
 import { Timeline } from "./timeline";
-import { TimeStep } from "./timestep";
+import { maxStepId, TimeStep } from "./timestep";
 import { swapToView, View } from "./view";
 
 // Magic number format:
@@ -173,6 +173,16 @@ export const loadSaveData = (save: HDC2SaveData) => {
   multiverses.value = save.multiverses;
   steps.value = save.steps;
   nickname.value = save.nickname;
+
+  // Comb through each timestep to find the max id
+  for (const ts of steps.value) {
+    if (maxStepId.value < ts.id) maxStepId.value = ts.id;
+  }
+
+  // Do the same for multiverses
+  for (const mv of multiverses.value) {
+    if (maxMultiverseId.value < mv.id) maxMultiverseId.value = mv.id;
+  }
 };
 
 export const loadLocalSave = async (bytes: Uint8Array): Promise<boolean> => {

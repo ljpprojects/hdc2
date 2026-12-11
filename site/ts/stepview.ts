@@ -3,7 +3,7 @@ import { deleteTsActionButton, forkTsActionButton, isolateTlActionButton, timeli
 import { LineFeed } from "./linefeed";
 import { ChunkedPannable } from "./pannable";
 import { currentMultiverse, enterTimestep, formatter } from "./state";
-import { createTlDisplayElement } from "./timeline";
+import { createTlDisplayElement, maxTimelineId } from "./timeline";
 import { stepContDisplay, stepForkDisplay, TimeStep, timeStepDisplay } from "./timestep";
 import { vminToPx } from "./view";
 
@@ -134,6 +134,8 @@ const attachForkElListeners = (from: TimeStep, to: TimeStep, el: HTMLElement) =>
 
 const drawStep = (step: TimeStep, succeeded: boolean = false) => {
   if (currentMultiverse == null) throw "Current multiverse must not be null";
+
+  if (maxTimelineId.value < step.tlNo) maxTimelineId.value = step.tlNo;
 
   const content = timestepTemplate.content.cloneNode(true) as DocumentFragment;
   const stepEl = content.querySelector<HTMLElement>(".timestep")!;

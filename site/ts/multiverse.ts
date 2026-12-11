@@ -2,6 +2,7 @@ import { ContextMenu } from "./ctxmenu";
 import { deleteMvActionButton, multiversesViewTemplate, multiverseTemplate, mvEditNicknameActionButton, newMvActionButton, viewArea, multiverseEnterActionButton } from "./elements";
 import { Pannable } from "./pannable";
 import { DEFAULT_TIMELINE } from "./save";
+import { SharedMutable } from "./SharedMutable";
 import { enterMultiverse, multiverses } from "./state";
 import { Timeline } from "./timeline";
 import { countStepsNonLinear } from "./timestep";
@@ -55,7 +56,6 @@ const MULTIVERSE_GAP_VMIN = 2.5;
 const ANGLE_INCREMENT = 180 * (3 - Math.sqrt(5)); // Golden angle (x1.5)
 
 let savedView: ParentNode | null = null;
-let lastRadius: number | null = null;
 let lastAngle = 0;
 
 /**
@@ -164,9 +164,6 @@ export const drawMultiverse = (mv: Multiverse, radiusPx: number, angleDeg: numbe
   return el;
 }
 
-// @ts-ignore
-window.drawMultiverse = drawMultiverse;
-
 export const drawMultiverses = () => {
   const counts = multiverses.value.map((mv) => countStepsNonLinear(mv.timelines[0].rootStep));
   const min = counts.reduce((min, c) => Math.min(min, c), Infinity);
@@ -182,11 +179,11 @@ export const drawMultiverses = () => {
   }
 }
 
-let lastMultiverseId = 0;
+export const maxMultiverseId = new SharedMutable(0);
 
 export const createMultiverse = () => {
   const mv: Multiverse = {
-    id: ++lastMultiverseId,
+    id: ++maxMultiverseId.value,
     name: "New multiverse",
     timelines: [structuredClone(DEFAULT_TIMELINE)]
   };
