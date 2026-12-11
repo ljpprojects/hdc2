@@ -14,7 +14,6 @@ export type Multiverse = {
   timelines: Timeline[],
 };
 
-// Formula is 30 * sqrt(nm/l), the result is in vmins
 /**
  *
  * @param minSteps The number of steps in the smallest multiverse
@@ -24,7 +23,7 @@ export type Multiverse = {
  */
 export const getMultiverseDrawRadius =
   (minSteps: number, maxSteps: number, steps: number) =>
-    30 * Math.sqrt(Math.max(steps, 1) * maxSteps / Math.max(minSteps, 1));
+    30 * (minSteps / maxSteps) * steps;
 
 const multiverseCxMenu = new ContextMenu<Multiverse | null>([
   newMvActionButton,
@@ -130,10 +129,13 @@ export const drawMultiverse = (mv: Multiverse, radiusPx: number, angleDeg: numbe
   // other circle
   let minDist = 0;
   for (const { d, r, theta } of checkedCircles) {
+    console.log("DRAWING", mv.id, angleDeg, theta);
     const m = minDistFromOrigin((angleDeg - theta) * (Math.PI / 180), radiusPx, r, d);
     if (Number.isNaN(m)) continue;
     if (m > minDist) minDist = m;
   }
+
+  //console.log(mv.id, minDist);
 
   // Add a gap so no circles touch each other
   const d = minDist + (checkedCircles.length > 0 ? vminToPx(MULTIVERSE_GAP_VMIN) : 0);
@@ -194,15 +196,18 @@ export const createMultiverse = () => {
   const min = counts.reduce((min, c) => Math.min(min, c), Infinity);
   const max = counts.reduce((max, c) => Math.max(max, c), -Infinity);
 
-  const n = 0;
-  const radiusPx = vminToPx(getMultiverseDrawRadius(min, max, n));
+  const radiusPx = vminToPx(getMultiverseDrawRadius(min, max, 1));
+  console.warn("radiusPx", radiusPx);
   const angle = (lastAngle + ANGLE_INCREMENT) % 360;
   const el = drawMultiverse(mv, radiusPx, angle);
   lastAngle = angle;
   el.title = mv.name;
 }
 
-newMvActionButton.addEventListener("click", () => createMultiverse());
+newMvActionButton.addEventListener("click", () => {
+  console.trace("Creating mutliverse");
+  createMultiverse();
+});
 
 export let multiversePan: Pannable;
 
@@ -232,6 +237,8 @@ export const switchToMultiverseView = () => {
 
   multiverseScrollContainer = view.querySelector("#mv-scroll-container")!;
 
+  lastAngle = 0;
+  drawnCircles = [];
   drawMultiverses();
 
   viewArea.replaceChildren(view);
