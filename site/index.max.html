@@ -22,6 +22,18 @@
 </head>
 
 <body>
+    <!-- Menus -->
+    <hdc2-menu id="local-load-menu">
+        <!-- Do NOT submit on enter -->
+        <form method="dialog" onkeydown="return event.key !== 'Enter';">
+            <label for="local-load-file" data-button>
+                Select the save file to load.
+            </label>
+            <input type="file" id="local-load-file" name="local-load-file" />
+            <input type="submit" value="Cancel" data-button data-click-sound data-hover-sound />
+        </form>
+    </hdc2-menu>
+
     <main>
         <nav>
             <button title="Stats" id="stats" data-click-sound data-hover-sound aria-label="Stats">
@@ -38,27 +50,39 @@
             </button>
         </nav>
 
-        <section id="view" data-showing="menu">
-            <h2>Menu</h2>
-            <div class="rowed">
-                <button title="Load (Local)" id="local-load" data-click-sound data-hover-sound aria-label="Load (Local)">
+        <section id="view" data-showing="title">
+            <h2>HDC2</h2>
+            <p>Please note that you have to reload to get back to this view!</p>
+            <button class="rowed" title="Load (Local)" id="local-load" data-click-sound data-hover-sound aria-label="Load (Local)">
                     <!-- TODO: unique icons for local/cloud save -->
-                    <img src="/assets/save.svg" width="50" draggable="false" alt="Load (Local)" aria-hidden />
-                </button>
+                <img src="/assets/save.svg" width="50" draggable="false" alt="Load (Local)" aria-hidden />
                 <p>Load (Local)</p>
-            </div>
-            <div class="rowed" title="If you have an account, do this before loading from cloud">
-                <button title="Login" id="login" data-click-sound data-hover-sound aria-label="Login">
-                    <img src="/assets/get-ident.svg" width="50" draggable="false" alt="Login" aria-hidden />
-                </button>
+            </button>
+            <button class="rowed" title="Start anew" id="default-load" data-click-sound data-hover-sound aria-label="Start anew">
+                    <!-- TODO: unique icon for starting anew -->
+                <img src="/assets/wipe.svg" width="50" draggable="false" alt="Start anew" aria-hidden />
+                <p>Start anew</p>
+            </button>
+            <button disabled class="rowed" title="Login" id="login" data-click-sound data-hover-sound aria-label="Login">
+                <img src="/assets/get-ident.svg" width="50" draggable="false" alt="Login" aria-hidden />
                 <p>Login</p>
-            </div>
-            <button title="Load (Cloud)" id="local-cloud" data-click-sound data-hover-sound aria-label="Load (Cloud)">
+            </button>
+            <button disabled class="rowed" title="Load (Cloud)" id="local-cloud" data-click-sound data-hover-sound aria-label="Load (Cloud)">
                 <!-- TODO: unique icons for local/cloud save -->
                 <img src="/assets/save.svg" width="50" draggable="false" alt="Load (Cloud)" aria-hidden />
+                <p>Load (Cloud)</p>
             </button>
         </section>
     </main>
+
+    <template id="main-menu-template">
+        <h2>Main Menu</h2>
+        <button class="rowed" title="Save (Local)" id="local-save" data-click-sound data-hover-sound aria-label="Save (Local)">
+                <!-- TODO: unique icons for local/cloud save -->
+            <img src="/assets/save.svg" width="50" draggable="false" alt="Save (Local)" aria-hidden />
+            <p>Save (Local)</p>
+        </button>
+    </template>
 
     <template id="timeline-info-template">
         <div class="tl-info-container">
@@ -102,40 +126,40 @@
         <p>
             This is the proof of concept for the sequel to the original Hot
             Dog Clicker game. There is very limited functionality currently.
-            <br />
-            You cannot save, so reloading will lose all your progress. There
-            are also no progression bounds (i.e. forks and new multiverses
-            are free, they shouldn't be).
-            <br />
-            It may also be slow, I haven't tested it for performance on
-            other devices, and I haven't tried to make it particularly
-            performant either (in fact, quite the opposite)
+        </p>
+        <p>
+            There are no progression bounds (i.e. forks and new multiverses are
+            free, they shouldn't be).
+        </p>
+        <p>
+            The good news is that you can save now (only locally, though)! You
+            can find this in the main menu.
         </p>
 
         <div style="display: flex; gap: 1vw; align-items: center;">
             <img src="/assets/stats.svg" width="50" draggable="false" alt="Stats" aria-hidden />
-            Stats view (does not work)
+            Stats view (your stats will not be filled in)
         </div>
 
         <br />
 
         <div style="display: flex; gap: 1vw; align-items: center">
             <img src="/assets/game.svg" width="50" draggable="false" alt="Game" aria-hidden />
-            Game view
+            Game view (working)
         </div>
 
         <br />
 
         <div style="display: flex; gap: 1vw; align-items: center">
             <img src="/assets/menu.svg" width="50" draggable="false" alt="Menu" aria-hidden />
-            Main Menu (not implemented)
+            Main Menu (working, but you can only save)
         </div>
 
         <br />
 
         <div style="display: flex; gap: 1vw; align-items: center">
             <img src="/assets/help.svg" width="50" draggable="false" alt="Help" aria-hidden />
-            Help (that's this view, you can't switch back to it currently)
+            Help (that's this view)
         </div>
 
         <br />
@@ -366,33 +390,6 @@
             </p>
             <input type="text" maxlength="44" minlength="44" placeholder="identifier code" />
             <input type="submit" value="Change" data-button data-click-sound data-hover-sound />
-        </form>
-    </dialog>
-
-    <dialog id="main-menu" class="fullmenu" data-alert-sound>
-        <form method="dialog">
-            <b id="main-menu-title">Main Menu</b>
-            <button title="Restore Save" id="restore-save" data-click-sound data-hover-sound
-                aria-label="Open 'restore save' menu">
-                <img src="/assets/save.svg" width="100" draggable="false" style="filter: saturate(0)" />
-            </button>
-            <button title="Change Nickname" id="change-nickname-button" data-click-sound data-hover-sound
-                aria-label="Open 'change nickname' menu">
-                <img src="/assets/change-nickname.svg" width="100" draggable="false" />
-            </button>
-            <button title="Get Identifier" id="get-identifier-button" data-click-sound data-hover-sound
-                aria-label="Open 'get identifier' menu">
-                <img src="/assets/get-ident.svg" width="100" draggable="false" />
-            </button>
-            <button title="Change Settings" id="change-settings-button" data-click-sound data-hover-sound
-                aria-label="Change settings and preferences">
-                <img src="/assets/settings.svg" width="100" draggable="false" />
-            </button>
-            <button title="Complete Transition" id="complete-transition-button" class="hide" data-click-sound
-                data-hover-sound aria-label="Finish the save transition">
-                Finish Save Transition
-            </button>
-            <input type="submit" value="Close" id="close-main-menu" data-click-sound data-hover-sound data-button />
         </form>
     </dialog>
 

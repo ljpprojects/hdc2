@@ -1,5 +1,9 @@
 #! /bin/bash
 
+if command -v dot_clean >/dev/null 2>&1; then
+    dot_clean -m .
+fi
+
 rm -rf site/dist
 
 set -euo pipefail

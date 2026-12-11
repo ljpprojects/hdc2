@@ -3,6 +3,8 @@ import { exitMultiverseView, switchToMultiverseView } from "./multiverse";
 import {currentMultiverse, currentTimestep} from "./state";
 import { exitTimestepsView, switchToTimestepsView } from "./stepview";
 import {exitInstanceView, switchToInstanceView} from "./instance/view";
+import { switchToMainMenuView } from "./main-menu";
+import { switchToHelpView } from "./help";
 
 export let vminToPxConv = Math.min(window.innerWidth, window.innerHeight);
 document.addEventListener("resize", (_e) => {
@@ -21,31 +23,34 @@ export const switchToStatsView = () => {
 };
 
 export enum View {
-    Stats,
-    GameMultiverses,
-    GameTimelines,
-    GameInstance,
-    LastGameView,
-    Menu,
-    Help
+  Stats,
+  GameMultiverses,
+  GameTimelines,
+  GameInstance,
+  LastGameView,
+  Menu,
+  Help,
+  Title
 }
 
 export const viewToString = (v: View): string => {
-    switch (v) {
-        case View.Stats:
-            return "stats";
-        case View.GameMultiverses:
-            return "game-multiverses";
-        case View.GameTimelines:
-            return "game-timelines";
-        case View.GameInstance:
-            return "game-instance";
-        case View.LastGameView:
-            throw "Cannot stringify View.LastGameView";
-        case View.Help:
-            return "default";
-        case View.Menu:
-            return "menu";
+  switch (v) {
+    case View.Stats:
+      return "stats";
+    case View.GameMultiverses:
+      return "game-multiverses";
+    case View.GameTimelines:
+      return "game-timelines";
+    case View.GameInstance:
+      return "game-instance";
+    case View.LastGameView:
+      throw "Cannot stringify View.LastGameView";
+    case View.Help:
+      return "help";
+    case View.Menu:
+      return "menu";
+    case View.Title:
+      return "title";
     }
 }
 
@@ -74,55 +79,60 @@ export const higherGameView = (v: View) => {
     }
 }
 
-export let currentView: View = View.Help; // Default view
+export let currentView: View = View.Title; // Default view
 let lastGameView: View | null;
 
 export const swapToView = (v: View) => {
-    if (v === currentView) return;
+  if (v === currentView) return;
 
-    // Run the 'destructors'
-    switch (currentView) {
-        case View.GameMultiverses:
-            exitMultiverseView();
-            break;
-        case View.GameTimelines:
-            exitTimestepsView();
-            break;
-        case View.GameInstance:
-            exitInstanceView();
-            break;
-    }
+  // Run the 'destructors'
+  switch (currentView) {
+    case View.GameMultiverses:
+      exitMultiverseView();
+      break;
+    case View.GameTimelines:
+      exitTimestepsView();
+      break;
+    case View.GameInstance:
+      exitInstanceView();
+      break;
+  }
 
-    if (isGameView(currentView)) {
-        lastGameView = currentView;
-    }
+  if (isGameView(currentView)) {
+      lastGameView = currentView;
+  }
 
-    switch (v) {
-        case View.Stats:
-            switchToStatsView();
-            break;
-        case View.GameMultiverses:
-            switchToMultiverseView();
-            break;
-        case View.GameTimelines:
-            if (currentMultiverse == null) throw "Must have current multiverse set";
-            console.warn("ROOTEST ROOT", currentMultiverse.timelines[0].rootStep);
-            switchToTimestepsView(currentMultiverse.timelines[0].rootStep);
-            break;
-        case View.GameInstance:
-            if (currentTimestep == null) throw "Must have current timestep set";
-            switchToInstanceView();
-            break;
-        case View.LastGameView:
-            if (lastGameView === v) {
-                v = higherGameView(v);
-                break;
-            }
+  switch (v) {
+    case View.Stats:
+      switchToStatsView();
+      break;
+    case View.GameMultiverses:
+      switchToMultiverseView();
+      break;
+    case View.GameTimelines:
+      if (currentMultiverse == null) throw "Must have current multiverse set";
+      console.warn("ROOTEST ROOT", currentMultiverse.timelines[0].rootStep);
+      switchToTimestepsView(currentMultiverse.timelines[0].rootStep);
+      break;
+    case View.GameInstance:
+      if (currentTimestep == null) throw "Must have current timestep set";
+      switchToInstanceView();
+      break;
+    case View.LastGameView:
+      if (lastGameView === v) {
+        v = higherGameView(v);
+        break;
+      }
 
-            v = lastGameView ?? View.GameMultiverses;
-            break;
-    }
+      v = lastGameView ?? View.GameMultiverses;
+    case View.Menu:
+      switchToMainMenuView();
+      break;
+    case View.Help:
+      switchToHelpView();
+      break;
+  }
 
-    viewArea.dataset.showing = viewToString(v);
-    currentView = v;
+  viewArea.dataset.showing = viewToString(v);
+  currentView = v;
 }

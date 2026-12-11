@@ -78,9 +78,14 @@
   "build": {
     "command": "bash ./build.sh",
     "watch_dir": [
-      "./site",
-      "./worker",
-      "./shared",
+      "./site/index.max.html",
+      "./site/privacy.max.html",
+      "./site/index.css",
+      "./site/privacy.css",
+      "./site/assets",
+      "./site/ts",
+      "./worker/**/*.ts",
+      "./shared/**/*.ts",
       "./tsconfig.json",
       "./wrangler.json",
       "./build.sh",

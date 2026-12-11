@@ -59,10 +59,12 @@ body[data-veil]::after {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: var(--bg-col);
+    background-color: var(--bg-col-t);
     z-index: 5;
     transition-duration: 0.15s;
     transition-timing-function: cubic-bezier(0.26, 0.91, 0.76, 1);
+    backdrop-filter: blur(0.4rem);
+    -webkit-backdrop-filter: blur(0.4rem);
 }
 
 :root,
@@ -123,7 +125,7 @@ main > nav {
     display: grid;
     grid-template-columns: 1fr;
     background-color: var(--bg-tint);
-    border-radius: 1vmin;
+    border-radius: 0.5vmin;
     padding: 0.5vmin;
     margin: 0;
     height: 25vh;
@@ -135,8 +137,9 @@ main > nav {
     padding: 5vmin;
     margin: 0;
     background-color: var(--bg-col-t);
-    border-radius: 1vmin;
-    height: calc(100vh - 20vmin);
+    border-radius: 0.5vmin;
+    min-height: calc(100vh - 20vmin);
+    max-height: calc(100vh - 20vmin);
     backdrop-filter: blur(1rem);
     -webkit-backdrop-filter: blur(1rem);
 }
@@ -201,12 +204,16 @@ main > nav {
     grid-template-columns: 1fr;
 }
 
+#view[data-showing="help"] {
+    overflow: scroll;
+}
+
 .rowed {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    max-width: 20vw;
+    width: 20vw;
 }
 
 .menuitem {
@@ -216,7 +223,7 @@ main > nav {
 
 .timestep {
     position: absolute;
-    border-radius: 1vmin;
+    border-radius: 0.5vmin;
     border: none;
     background-color: var(--fg-col);
     width: 10vmin;
@@ -228,23 +235,6 @@ main > nav {
     width: 1vmin;
     height: 5vmin;
     background-color: var(--fg-col);
-}
-
-section.card {
-    background-color: var(--bg-tint);
-    backdrop-filter: blur(2rem);
-    -webkit-backdrop-filter: blur(2rem);
-    border: 0.25vmin solid var(--bg-col);
-    border-radius: 2.5vmin;
-    padding: 5vmin;
-}
-
-section.splvert {
-    display: grid;
-    grid-template-rows: 1fr 1fr;
-    grid-template-columns: none;
-    padding: 0 2.5vmin 0;
-    gap: 2vmin;
 }
 
 button,
@@ -287,6 +277,82 @@ dialog:not([open]) {
     transition: all 0.5s;
     z-index: -1;
     margin-right: 100vw;
+}
+
+.menu,
+hdc2-menu > dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 2.5vmin;
+
+    width: 50vw;
+    min-height: 50vh;
+    max-height: 70vh;
+
+    background-color: var(--bg-col-t);
+
+    backdrop-filter: blur(2rem);
+    -webkit-backdrop-filter: blur(2rem);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    font-family: "Tiny5", sans-serif;
+    color: var(--fg-col);
+    border-radius: 1vmin;
+
+    overflow: auto;
+
+    z-index: 10;
+}
+
+.menu>form,
+hdc2-menu form {
+    display: grid;
+    justify-content: center;
+    justify-items: start;
+    align-items: start;
+    gap: 2.5vmin;
+
+    font-family: "Tiny5", sans-serif;
+    color: var(--fg-col);
+}
+
+.menu>form input[type="submit"],
+.menu>form [data-button],
+hdc2-menu form input[type="submit"],
+hdc2-menu form [data-button] {
+    border: none;
+    width: 10vmin;
+    font-family: "Tiny5", sans-serif;
+    height: 5vmin;
+    border-radius: 0.5vmin;
+    background-color: var(--fg-col);
+    color: var(--bg-col);
+}
+
+#local-load-menu label {
+    font-family: "Tiny5", sans-serif;
+    width: 20vmin;
+    padding: 2vmin;
+    height: auto;
+}
+
+#local-load-menu label:not([data-fsel]) {
+    background-color: var(--dn-col);
+    color: var(--bg-col);
+}
+
+#local-load-menu label[data-fsel] {
+    background-color: var(--en-col);
+    color: var(--fg-col);
+}
+
+#local-load-file {
+    opacity: 0;
 }
 
 .blur {
@@ -346,12 +412,12 @@ dialog:not([open]) {
     padding: 0 10vmin;
 }
 
-#notification-prominent>form>input[type="submit"] {
+input[type="submit"] {
     border: none;
     width: 20vmin;
     font-family: "Tiny5", sans-serif;
     height: 10vmin;
-    border-radius: 1vmin;
+    border-radius: 0.5vmin;
     background-color: var(--fg-col);
     color: var(--bg-col);
 }
@@ -388,7 +454,7 @@ dialog:not([open]) {
     width: 10vmin;
     font-family: "Tiny5", sans-serif;
     height: 5vmin;
-    border-radius: 1vmin;
+    border-radius: 0.5vmin;
     background-color: var(--fg-col);
     color: var(--bg-col);
 }
