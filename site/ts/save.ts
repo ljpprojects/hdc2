@@ -7,21 +7,6 @@ import { Timeline } from "./timeline";
 import { maxStepId, TimeStep } from "./timestep";
 import { swapToView, View } from "./view";
 
-// Magic number format:
-// "HDC2" [version : u16] [rand : u16]
-
-export const HDC2_00_MAGIC = new Uint8Array([
-  0x48, 0x44, 0x43, 0x32, // "HDC2"
-  0x00, 0x00, // 0.0
-  0x34, 0x95 // random bytes
-]);
-
-const magicToBigUint64 = (magic: Uint8Array, littleEndian: boolean = false): bigint => {
-  if (magic.byteLength !== 8) throw "Must have 8-byte input";
-  const v = new DataView(magic.buffer, magic.byteOffset, magic.byteLength);
-  return v.getBigUint64(0, littleEndian);
-};
-
 type HDC2SaveHeader = {
   magic: Uint8Array // 8 bytes, align 8, off 0
   saveLen: number, // 4 bytes, align 4, off 8
@@ -75,6 +60,15 @@ export const headerFromBytes = (bytes: Uint8Array): HDC2SaveHeader | null => {
     return decode00Header(view, bytes);
   else return null;
 };
+
+// Magic number format:
+// "HDC2" [version : u16] [rand : u16]
+
+export const HDC2_00_MAGIC = new Uint8Array([
+  0x48, 0x44, 0x43, 0x32, // "HDC2"
+  0x00, 0x00, // 0.0
+  0x34, 0x95 // random bytes
+]);
 
 export type HDC2SaveData = {
   nickname: string,
@@ -207,6 +201,8 @@ export const loadLocalSave = async (bytes: Uint8Array): Promise<boolean> => {
 
   return true;
 };
+
+export const loadLocal = () => { };
 
 // Placeholder fn, just populates default save for now
 export const load = async () => {
