@@ -15,6 +15,27 @@ export let testModeEnabled = false;
 export let currentMultiverse: Multiverse | null = null;
 export let currentTimestep: TimeStep | null = null;
 
+let accumulatedRest = 0; // Periods where the tab was not focused are deducted from playtime when saving
+export let playtime = new SharedMutable<number>(0);
+
+let ptLastSample: number = 0;
+export const getPlaytimeMs = (): number => {
+  const now = performance.now();
+  const elapsedMs = now - ptLastSample;
+
+  ptLastSample = now;
+
+  playtime.value -= accumulatedRest;
+  playtime.value += elapsedMs;
+
+  accumulatedRest = 0;
+
+  return playtime.value;
+};
+
+// @ts-ignore
+window.getPlaytimeMs = getPlaytimeMs;
+
 export const enterMultiverse = (mv: Multiverse) => {
   currentMultiverse = mv;
 
@@ -79,3 +100,15 @@ export const formatter = new SharedMutable(
     localeMatcher: "best fit",
   }),
 );
+
+let uperiodBegin: number;
+
+document.addEventListener("visibilitychange", (e) => {
+  if (!document.hidden) {
+    const elapsedMs = performance.now() - uperiodBegin;
+    accumulatedRest += elapsedMs;
+    return;
+  }
+
+  uperiodBegin = performance.now();
+})

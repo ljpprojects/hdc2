@@ -42,6 +42,7 @@ const scanArea = () => {
 
   multiverseArea?.addEventListener("contextmenu", (e) => {
     e.preventDefault();
+    // Just show new multiverse button
     multiverseCxMenu.showMenu([e.clientX, e.clientY], null, 1);
   });
 
@@ -129,13 +130,10 @@ export const drawMultiverse = (mv: Multiverse, radiusPx: number, angleDeg: numbe
   // other circle
   let minDist = 0;
   for (const { d, r, theta } of checkedCircles) {
-    console.log("DRAWING", mv.id, angleDeg, theta);
     const m = minDistFromOrigin((angleDeg - theta) * (Math.PI / 180), radiusPx, r, d);
     if (Number.isNaN(m)) continue;
     if (m > minDist) minDist = m;
   }
-
-  //console.log(mv.id, minDist);
 
   // Add a gap so no circles touch each other
   const d = minDist + (checkedCircles.length > 0 ? vminToPx(MULTIVERSE_GAP_VMIN) : 0);
@@ -197,17 +195,13 @@ export const createMultiverse = () => {
   const max = counts.reduce((max, c) => Math.max(max, c), -Infinity);
 
   const radiusPx = vminToPx(getMultiverseDrawRadius(min, max, 1));
-  console.warn("radiusPx", radiusPx);
   const angle = (lastAngle + ANGLE_INCREMENT) % 360;
   const el = drawMultiverse(mv, radiusPx, angle);
   lastAngle = angle;
   el.title = mv.name;
 }
 
-newMvActionButton.addEventListener("click", () => {
-  console.trace("Creating mutliverse");
-  createMultiverse();
-});
+newMvActionButton.addEventListener("click", () => createMultiverse());
 
 export let multiversePan: Pannable;
 

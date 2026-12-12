@@ -1,6 +1,6 @@
 import { HDCSaveData } from "./instance/state";
 import { SharedMutable } from "./SharedMutable";
-import { steps } from "./state";
+import { getPlaytimeMs, steps } from "./state";
 import { createNewTimeline, maxTimelineId, Timeline } from "./timeline";
 
 // A timestep can be represented just as a save of an instance, with some other
@@ -13,7 +13,7 @@ export type TimeStep = {
   forkedTo: TimeStep | null,
 
   instanceSave: HDCSaveData,
-  creationTime: number, // UNIX timestamp (in ms)
+  creationTime: number, // The time of creation of the timestep, in playtime
 
   tlNo: number,
 };
@@ -101,7 +101,7 @@ export const createSuccessorStep = (
 ): TimeStep => {
   const n: TimeStep = {
     id: ++maxStepId.value,
-    creationTime: Date.now(),
+    creationTime: getPlaytimeMs(),
     name: null,
     next: null,
     forkedTo: null,
@@ -134,7 +134,7 @@ export const forkStep = (
 ): [TimeStep, Timeline] => {
   const n: TimeStep = {
     id: ++maxStepId.value,
-    creationTime: Date.now(),
+    creationTime: getPlaytimeMs(),
     name: null,
     next: null,
     forkedTo: null,

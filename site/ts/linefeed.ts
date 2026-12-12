@@ -8,13 +8,13 @@ export class LineFeed {
 
   public println(line: string) {
     for (let i = 0; i < this.lineElements.length; i++) {
-      if (i === 0) break;
+      if (i === 0) continue;
       const prev = this.lineElements[i - 1];
       const el = this.lineElements[i];
-
       prev.textContent = el.textContent;
     }
 
+    console.trace("printing", line, "replacing", this.lineElements[this.lineElements.length - 1].textContent);
     this.lineElements[this.lineElements.length - 1].textContent = line;
   }
 }

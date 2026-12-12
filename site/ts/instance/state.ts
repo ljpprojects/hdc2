@@ -1,8 +1,8 @@
 import { processResponse } from ".";
-import { currentMultiverse, currentTimestep, nickname } from "../state";
-import { succeedStep } from "../stepview";
+import { currentMultiverse, currentTimestep, formatter, nickname } from "../state";
+import { succeedStep, timelinesFeed } from "../stepview";
 import { updateDisplayedTlNw } from "../timeline";
-import { createSuccessorStep, forkStep, TimeStep } from "../timestep";
+import { createSuccessorStep, forkStep, TimeStep, timeStepDisplay } from "../timestep";
 import { swapToView, View } from "../view";
 import { ServerSentWorkerData } from "./message";
 
@@ -143,6 +143,7 @@ export const doSave = (data: HDCSaveData) => {
   nextStep.instanceSave.hdnw += earnedPassive;
 
   swapToView(View.GameTimelines);
+  timelinesFeed.println(`${timeStepDisplay(nextStep)} +${formatter.value.format(earnedPassive)} hds (passive income from ${timeStepDisplay(step)})`);
 
   updateDisplayedTlNw(currentMultiverse.timelines[nextStep.tlNo]);
 }

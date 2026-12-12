@@ -46,14 +46,15 @@ export class ContextMenu<Ctx = void> {
    * @param cursor The point the cursor is located at
    * @param n How many context menu items to show, or 0 for all of them.
    */
-  public showMenu([cx, cy]: [number, number], ctx: Ctx, n: number = -1) {
+  public showMenu([cx, cy]: [number, number], ctx: Ctx, mask: number = -1) {
     this.currentCtx = ctx;
 
     for (const [i, el] of this.elements.entries()) {
-      if (n > 0 && i >= n) {
+      const maskbit = (mask >> i) & 1;
+      if (maskbit === 0) {
         el.style.display = "none";
         continue;
-      }
+      };
 
       el.style.display = "block";
 
@@ -86,9 +87,9 @@ export class ContextMenu<Ctx = void> {
    * @param n How many context menu items to show, or 0 for all of them.
    * @returns New visibility status of the menu
    */
-  public toggleMenu([cx, cy]: [number, number], ctx: Ctx, n: number = -1) {
+  public toggleMenu([cx, cy]: [number, number], ctx: Ctx, mask: number = -1) {
     if (this._isVisible) this.hideMenu();
-    else this.showMenu([cx, cy], ctx, n);
+    else this.showMenu([cx, cy], ctx, mask);
 
     return this._isVisible;
   }

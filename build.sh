@@ -11,7 +11,7 @@ mkdir -p site/dist/lib
 
 function buildts {
     bun run tsc
-    bun run esbuild --format=iife --bundle --minify --target=es6 --outfile=site/dist/bundle.js site/dist/game.js
+    bun run esbuild --format=iife --bundle --target=es6 --outfile=site/dist/bundle.js site/dist/game.js
 }
 
 function buildcsshtml {

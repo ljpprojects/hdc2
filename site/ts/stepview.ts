@@ -15,18 +15,28 @@ export let timelinesArea: HTMLElement | null = null;
 export let tsScrollContainer: HTMLElement | null = null;
 
 export let timestepPan: ChunkedPannable;
+export let timelinesFeed: LineFeed;
 
 export const scanTsElements = () => {
-    timelinesArea = document.getElementById("timelines-area")!;
-    timelinesArea.addEventListener("click", () => {
-        timestepCxMenu.hideMenu();
-        timestepConnCxMenu.hideMenu();
-        forkConnCxMenu.hideMenu();
-    });
-    tsScrollContainer = document.getElementById("ts-scroll-container")!;
-    timestepPan = new ChunkedPannable(tsScrollContainer, {
-        interact: timelinesArea
-    });
+  timelinesArea = document.getElementById("timelines-area")!;
+  timelinesArea.addEventListener("click", () => {
+    timestepCxMenu.hideMenu();
+    timestepConnCxMenu.hideMenu();
+    forkConnCxMenu.hideMenu();
+  });
+
+  tsScrollContainer = document.getElementById("ts-scroll-container")!;
+  timestepPan = new ChunkedPannable(tsScrollContainer, {
+    interact: timelinesArea
+  });
+
+  timelinesFeed = new LineFeed([
+    document.getElementById("quick-stats-line1")!,
+    document.getElementById("quick-stats-line2")!,
+  ]);
+
+  timelinesFeed.println("---");
+  timelinesFeed.println("---");
 };
 
 export const timestepCxMenu = new ContextMenu<TimeStep | null>([
@@ -106,11 +116,16 @@ const sampleColourStr = (tlNo: number) => {
 }
 
 const attachStepElListeners = (step: TimeStep, el: HTMLElement) => {
-    el.addEventListener("contextmenu", (e) => {
-        e.preventDefault();
-        timestepConnCxMenu.hideMenu();
-        forkConnCxMenu.hideMenu();
-        timestepCxMenu.toggleMenu([e.clientX, e.clientY], step);
+  el.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    timestepConnCxMenu.hideMenu();
+    forkConnCxMenu.hideMenu();
+    let mask = -1;
+
+    // Do not show the enter item if we cannot continue this step
+    if (step.next != null && step.forkedTo != null) mask &= ~(1 << 2);
+
+    timestepCxMenu.toggleMenu([e.clientX, e.clientY], step, mask);
     });
 };
 
@@ -374,5 +389,3 @@ export const clearDrawnSteps = () => {
     tsScrollContainer?.replaceChildren();
     currentY = 0;
 }
-
-// export let timelinesFeed = new LineFeed([]);
